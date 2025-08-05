@@ -1,25 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
     android:background="#ffffff">
-
-    <!-- Fixation Cross -->
-    <ImageView
-        android:id="@+id/fixationCross"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:layout_gravity="center"
-        android:layout_marginTop="200dp"
-        android:src="@drawable/ic_cross"
-        android:visibility="gone" />
 
     <!-- Main content area with two columns -->
     <LinearLayout
+        android:id="@+id/mainContent"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
+        android:layout_height="match_parent"
+        android:layout_above="@+id/buttonContainer"
         android:orientation="horizontal">
 
         <!-- Left Column -->
@@ -31,6 +21,13 @@
             android:gravity="center"
             android:orientation="vertical"
             android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/leftHeart"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:src="@drawable/ic_heart"
+                android:visibility="gone" />
 
         </LinearLayout>
 
@@ -44,16 +41,24 @@
             android:orientation="vertical"
             android:visibility="gone">
 
+            <ImageView
+                android:id="@+id/rightHeart"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:src="@drawable/ic_heart"
+                android:visibility="gone" />
+
         </LinearLayout>
 
     </LinearLayout>
 
-    <!-- Heart Image (will be moved between columns) -->
+    <!-- Fixation Cross - Always centered, overlays content -->
     <ImageView
-        android:id="@+id/heartImage"
-        android:layout_width="96dp"
-        android:layout_height="96dp"
-        android:src="@drawable/ic_heart"
+        android:id="@+id/fixationCross"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_centerInParent="true"
+        android:src="@drawable/ic_cross"
         android:visibility="gone" />
 
     <!-- Button Container -->
@@ -61,6 +66,7 @@
         android:id="@+id/buttonContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
         android:orientation="horizontal"
         android:gravity="center"
         android:padding="32dp"
@@ -85,4 +91,4 @@
 
     </LinearLayout>
 
-</LinearLayout>
+</RelativeLayout>

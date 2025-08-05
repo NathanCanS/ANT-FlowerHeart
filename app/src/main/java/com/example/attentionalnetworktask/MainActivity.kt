@@ -1,4 +1,3 @@
-// MainActivity.kt
 package com.example.attentionalnetworktask
 
 import android.content.Intent

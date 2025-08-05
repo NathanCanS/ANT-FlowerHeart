@@ -1,4 +1,3 @@
-// TaskDataManager.kt
 package com.example.attentionalnetworktask
 
 import android.content.Context

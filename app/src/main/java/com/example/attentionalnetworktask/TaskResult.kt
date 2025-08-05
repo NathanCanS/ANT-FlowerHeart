@@ -1,4 +1,3 @@
-// TaskResult.kt
 package com.example.attentionalnetworktask
 
 data class TaskResult(

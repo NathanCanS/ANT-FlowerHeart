@@ -1,4 +1,3 @@
-// ResultsActivity.kt
 package com.example.attentionalnetworktask
 
 import android.content.Intent
@@ -42,21 +41,21 @@ class ResultsActivity : AppCompatActivity() {
         val results = TaskDataManager.getResults(this)
 
         if (results.isEmpty()) {
-            resultsText.text = "No hay resultados.\nComplete una prueba para poder visualizar los resultados."
+            resultsText.text = "No results available yet.\nComplete a test session to see results here."
             exportButton.isEnabled = false
             clearButton.isEnabled = false
         } else {
             val resultSummary = buildString {
-                appendLine("Resumen de resultados:")
-                appendLine("Total de pruebas: ${results.size}")
+                appendLine("Results Summary:")
+                appendLine("Total trials: ${results.size}")
                 appendLine()
 
                 results.forEachIndexed { index, result ->
-                    appendLine("Prueba 1 ${index + 1}:")
-                    appendLine("  Tiempo de respuesta: ${result.responseTime}ms")
-                    appendLine("  Botón presionado: ${result.buttonPressed}")
-                    appendLine("  Resultado: ${result.result}")
-                    appendLine("  Posición de la imagen: ${result.correctPosition}")
+                    appendLine("Trial ${index + 1}:")
+                    appendLine("  Response Time: ${result.responseTime}ms")
+                    appendLine("  Button Pressed: ${result.buttonPressed}")
+                    appendLine("  Result: ${result.result}")
+                    appendLine("  Heart Position: ${result.correctPosition}")
                     appendLine()
                 }
             }
@@ -72,7 +71,7 @@ class ResultsActivity : AppCompatActivity() {
         clearButton.setOnClickListener {
             TaskDataManager.clearResults(this)
             loadResults()
-            Toast.makeText(this, "Resultados borrados", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Results cleared", Toast.LENGTH_SHORT).show()
         }
 
         backButton.setOnClickListener {
@@ -92,7 +91,7 @@ class ResultsActivity : AppCompatActivity() {
 
             FileWriter(file).use { writer ->
                 // Write header
-                writer.append("Numero de tarea,Tiempo de respuesta (ms),Boton presionado,Resultado,Posicion de la imagen\n")
+                writer.append("Slide Number,Response Time (ms),Button Pressed,Result (Checkmark/Cross),Correct Position\n")
 
                 // Write data
                 results.forEach { result ->

@@ -1,4 +1,3 @@
-// TaskActivity.kt
 package com.example.attentionalnetworktask
 
 import android.content.Intent
@@ -17,7 +16,8 @@ class TaskActivity : AppCompatActivity() {
     private lateinit var fixationCross: ImageView
     private lateinit var leftColumn: LinearLayout
     private lateinit var rightColumn: LinearLayout
-    private lateinit var heartImage: ImageView
+    private lateinit var leftHeart: ImageView
+    private lateinit var rightHeart: ImageView
     private lateinit var leftButton: Button
     private lateinit var rightButton: Button
     private lateinit var buttonContainer: LinearLayout
@@ -42,7 +42,8 @@ class TaskActivity : AppCompatActivity() {
         fixationCross = findViewById(R.id.fixationCross)
         leftColumn = findViewById(R.id.leftColumn)
         rightColumn = findViewById(R.id.rightColumn)
-        heartImage = findViewById(R.id.heartImage)
+        leftHeart = findViewById(R.id.leftHeart)
+        rightHeart = findViewById(R.id.rightHeart)
         leftButton = findViewById(R.id.leftButton)
         rightButton = findViewById(R.id.rightButton)
         buttonContainer = findViewById(R.id.buttonContainer)
@@ -76,8 +77,8 @@ class TaskActivity : AppCompatActivity() {
         currentScreen = "task"
         taskStartTime = System.currentTimeMillis()
 
-        // Hide fixation cross
-        fixationCross.visibility = View.GONE
+        // Keep fixation cross visible during task
+        fixationCross.visibility = View.VISIBLE
 
         // Show columns and buttons
         leftColumn.visibility = View.VISIBLE
@@ -103,21 +104,19 @@ class TaskActivity : AppCompatActivity() {
     }
 
     private fun showHeart() {
-        heartImage.visibility = View.VISIBLE
-
-        // Remove from current parent
-        (heartImage.parent as? LinearLayout)?.removeView(heartImage)
-
-        // Add to correct column
+        // Show heart in the correct column
         if (heartPosition == "left") {
-            leftColumn.addView(heartImage)
+            leftHeart.visibility = View.VISIBLE
+            rightHeart.visibility = View.GONE
         } else {
-            rightColumn.addView(heartImage)
+            leftHeart.visibility = View.GONE
+            rightHeart.visibility = View.VISIBLE
         }
     }
 
     private fun hideHeart() {
-        heartImage.visibility = View.GONE
+        leftHeart.visibility = View.GONE
+        rightHeart.visibility = View.GONE
     }
 
     private fun handleButtonPress(buttonSide: String) {
@@ -196,6 +195,8 @@ class TaskActivity : AppCompatActivity() {
         fixationCross.visibility = View.GONE
         leftColumn.visibility = View.GONE
         rightColumn.visibility = View.GONE
+        leftHeart.visibility = View.GONE
+        rightHeart.visibility = View.GONE
         buttonContainer.visibility = View.GONE
 
         // Show blank screen for 500ms then return to main menu
