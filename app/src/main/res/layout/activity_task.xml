@@ -29,6 +29,13 @@
                 android:src="@drawable/ic_heart"
                 android:visibility="gone" />
 
+            <ImageView
+                android:id="@+id/leftFlower"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:src="@drawable/ic_flower"
+                android:visibility="gone" />
+
         </LinearLayout>
 
         <!-- Right Column -->
@@ -46,6 +53,13 @@
                 android:layout_width="96dp"
                 android:layout_height="96dp"
                 android:src="@drawable/ic_heart"
+                android:visibility="gone" />
+
+            <ImageView
+                android:id="@+id/rightFlower"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:src="@drawable/ic_flower"
                 android:visibility="gone" />
 
         </LinearLayout>

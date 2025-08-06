@@ -18,20 +18,34 @@ class TaskActivity : AppCompatActivity() {
     private lateinit var rightColumn: LinearLayout
     private lateinit var leftHeart: ImageView
     private lateinit var rightHeart: ImageView
+    private lateinit var leftFlower: ImageView
+    private lateinit var rightFlower: ImageView
     private lateinit var leftButton: Button
     private lateinit var rightButton: Button
     private lateinit var buttonContainer: LinearLayout
 
     private val handler = Handler(Looper.getMainLooper())
     private var taskStartTime: Long = 0
-    private var heartPosition: String = ""
+    private var imagePosition: String = ""
+    private var currentImageType: String = "" // "heart" or "flower"
     private var slideNumber = 0
     private var currentTrial = 0
     private var currentScreen = "fixation"
 
     private val sessionData = mutableListOf<TaskResult>()
-    private val heartPositions = listOf("right", "left", "left", "right") // Predefined sequence
-    private val totalTrials = 4
+
+    // Trial configurations: position and type
+    private val trialConfigs = listOf(
+        Pair("right", "heart"),  // Trial 1
+        Pair("left", "heart"),   // Trial 2
+        Pair("left", "heart"),   // Trial 3
+        Pair("right", "heart"),  // Trial 4
+        Pair("left", "flower"),  // Trial 5
+        Pair("left", "flower"),  // Trial 6
+        Pair("right", "flower"), // Trial 7
+        Pair("right", "flower")  // Trial 8
+    )
+    private val totalTrials = 8
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -47,6 +61,8 @@ class TaskActivity : AppCompatActivity() {
         rightColumn = findViewById(R.id.rightColumn)
         leftHeart = findViewById(R.id.leftHeart)
         rightHeart = findViewById(R.id.rightHeart)
+        leftFlower = findViewById(R.id.leftFlower)
+        rightFlower = findViewById(R.id.rightFlower)
         leftButton = findViewById(R.id.leftButton)
         rightButton = findViewById(R.id.rightButton)
         buttonContainer = findViewById(R.id.buttonContainer)
@@ -82,8 +98,10 @@ class TaskActivity : AppCompatActivity() {
         currentTrial++
         slideNumber = currentTrial
 
-        // Set heart position for this trial
-        heartPosition = heartPositions[currentTrial - 1]
+        // Set image position and type for this trial
+        val (position, imageType) = trialConfigs[currentTrial - 1]
+        imagePosition = position
+        currentImageType = imageType
 
         // Screen 1: Fixation cross for 300ms
         showFixationScreen()
@@ -105,6 +123,8 @@ class TaskActivity : AppCompatActivity() {
         buttonContainer.visibility = View.GONE
         leftHeart.visibility = View.GONE
         rightHeart.visibility = View.GONE
+        leftFlower.visibility = View.GONE
+        rightFlower.visibility = View.GONE
     }
 
     private fun showTaskScreen() {
@@ -122,13 +142,13 @@ class TaskActivity : AppCompatActivity() {
         // Reset buttons
         resetButtons()
 
-        // Use predefined heart position for this trial
-        showHeart()
+        // Show the appropriate image (heart or flower)
+        showImage()
 
-        // Hide heart after 1200ms
+        // Hide image after 1200ms
         handler.postDelayed({
             if (currentScreen == "task") {  // Only hide if still in task screen
-                hideHeart()
+                hideImage()
             }
         }, 1200)
 
@@ -140,20 +160,31 @@ class TaskActivity : AppCompatActivity() {
         }, 4000)
     }
 
-    private fun showHeart() {
-        // Show heart in the correct column
-        if (heartPosition == "left") {
-            leftHeart.visibility = View.VISIBLE
-            rightHeart.visibility = View.GONE
-        } else {
-            leftHeart.visibility = View.GONE
-            rightHeart.visibility = View.VISIBLE
+    private fun showImage() {
+        // Hide all images first
+        hideImage()
+
+        // Show the appropriate image in the correct column
+        if (currentImageType == "heart") {
+            if (imagePosition == "left") {
+                leftHeart.visibility = View.VISIBLE
+            } else {
+                rightHeart.visibility = View.VISIBLE
+            }
+        } else { // flower
+            if (imagePosition == "left") {
+                leftFlower.visibility = View.VISIBLE
+            } else {
+                rightFlower.visibility = View.VISIBLE
+            }
         }
     }
 
-    private fun hideHeart() {
+    private fun hideImage() {
         leftHeart.visibility = View.GONE
         rightHeart.visibility = View.GONE
+        leftFlower.visibility = View.GONE
+        rightFlower.visibility = View.GONE
     }
 
     private fun handleButtonPress(buttonSide: String) {
@@ -163,7 +194,16 @@ class TaskActivity : AppCompatActivity() {
         handler.removeCallbacksAndMessages(null)
 
         val responseTime = System.currentTimeMillis() - taskStartTime
-        val isCorrect = buttonSide == heartPosition
+
+        // Determine if response is correct based on image type
+        val isCorrect = if (currentImageType == "heart") {
+            // For hearts: correct button is same side as image
+            buttonSide == imagePosition
+        } else {
+            // For flowers: correct button is opposite side of image
+            (buttonSide == "left" && imagePosition == "right") ||
+                    (buttonSide == "right" && imagePosition == "left")
+        }
 
         // Update button appearance
         updateButtonAppearance(buttonSide, isCorrect)
@@ -174,7 +214,8 @@ class TaskActivity : AppCompatActivity() {
             responseTime = responseTime,
             buttonPressed = buttonSide,
             result = if (isCorrect) "Checkmark" else "Cross",
-            correctPosition = heartPosition
+            correctPosition = imagePosition,
+            imageType = currentImageType
         )
         sessionData.add(result)
 
@@ -192,7 +233,8 @@ class TaskActivity : AppCompatActivity() {
             responseTime = 4000,
             buttonPressed = "timeout",
             result = "Timeout",
-            correctPosition = heartPosition
+            correctPosition = imagePosition,
+            imageType = currentImageType
         )
         sessionData.add(result)
 
@@ -235,6 +277,8 @@ class TaskActivity : AppCompatActivity() {
         rightColumn.visibility = View.GONE
         leftHeart.visibility = View.GONE
         rightHeart.visibility = View.GONE
+        leftFlower.visibility = View.GONE
+        rightFlower.visibility = View.GONE
         buttonContainer.visibility = View.GONE
 
         // Show blank screen for 500ms then proceed to next trial or finish
@@ -252,6 +296,8 @@ class TaskActivity : AppCompatActivity() {
         rightColumn.visibility = View.GONE
         leftHeart.visibility = View.GONE
         rightHeart.visibility = View.GONE
+        leftFlower.visibility = View.GONE
+        rightFlower.visibility = View.GONE
         buttonContainer.visibility = View.GONE
 
         // Show final blank screen for 500ms then return to main menu

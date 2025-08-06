@@ -5,5 +5,6 @@ data class TaskResult(
     val responseTime: Long,
     val buttonPressed: String,
     val result: String,
-    val correctPosition: String
+    val correctPosition: String,
+    val imageType: String = "heart" // "heart" or "flower"
 )
