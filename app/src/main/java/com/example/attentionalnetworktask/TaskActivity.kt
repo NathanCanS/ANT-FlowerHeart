@@ -197,6 +197,12 @@ class TaskActivity : AppCompatActivity() {
         buttonContainer = findViewById(R.id.buttonContainer)
         blockText = findViewById(R.id.blockText)
 
+        // Force button colors programmatically
+        leftButton.backgroundTintList = null
+        rightButton.backgroundTintList = null
+        leftButton.setBackgroundResource(R.drawable.gray_button)
+        rightButton.setBackgroundResource(R.drawable.gray_button)
+
         setupButtonListeners()
     }
 
@@ -423,7 +429,9 @@ class TaskActivity : AppCompatActivity() {
         if (pressedButton == "left") {
             if (isCorrect) {
                 leftButton.text = "✓"
-                leftButton.setTextColor(ContextCompat.getColor(this, android.R.color.holo_green_dark))
+                leftButton.setTextColor(ContextCompat.getColor(this, android.R.color.black))
+                // Set checkmark color to green
+                leftButton.setTextColor(android.graphics.Color.parseColor("#82E495"))
             } else {
                 leftButton.text = "✗"
                 leftButton.setTextColor(ContextCompat.getColor(this, android.R.color.holo_red_dark))
@@ -431,7 +439,9 @@ class TaskActivity : AppCompatActivity() {
         } else {
             if (isCorrect) {
                 rightButton.text = "✓"
-                rightButton.setTextColor(ContextCompat.getColor(this, android.R.color.holo_green_dark))
+                rightButton.setTextColor(ContextCompat.getColor(this, android.R.color.black))
+                // Set checkmark color to green
+                rightButton.setTextColor(android.graphics.Color.parseColor("#82E495"))
             } else {
                 rightButton.text = "✗"
                 rightButton.setTextColor(ContextCompat.getColor(this, android.R.color.holo_red_dark))
@@ -444,6 +454,12 @@ class TaskActivity : AppCompatActivity() {
         rightButton.text = ""
         leftButton.setTextColor(ContextCompat.getColor(this, android.R.color.black))
         rightButton.setTextColor(ContextCompat.getColor(this, android.R.color.black))
+
+        // Force the gray background color
+        leftButton.backgroundTintList = null
+        rightButton.backgroundTintList = null
+        leftButton.setBackgroundResource(R.drawable.gray_button)
+        rightButton.setBackgroundResource(R.drawable.gray_button)
     }
 
     private fun showBlankScreen() {
@@ -484,7 +500,7 @@ class TaskActivity : AppCompatActivity() {
         buttonContainer.visibility = View.GONE
 
         // Show appropriate block text
-        val blockName = blockTransitions[currentTrial] ?: "Bloque de prueba"
+        val blockName = blockTransitions[currentTrial] ?: "Bloque de Prueba"
         blockText.text = blockName
         blockText.visibility = View.VISIBLE
 
