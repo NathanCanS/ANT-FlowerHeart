@@ -50,10 +50,33 @@ class TaskActivity : AppCompatActivity() {
         Pair("left", "flower"),  // Trial 10
         Pair("left", "heart"),   // Trial 11
         Pair("left", "flower"),  // Trial 12
-        Pair("right", "heart")   // Trial 13
+        Pair("right", "heart"),  // Trial 13
+        Pair("left", "heart"),   // Trial 14
+        Pair("right", "heart"),  // Trial 15
+        Pair("right", "heart"),  // Trial 16
+        Pair("right", "heart"),  // Trial 17
+        Pair("left", "heart"),   // Trial 18
+        Pair("right", "heart"),  // Trial 19
+        Pair("left", "heart"),   // Trial 20
+        Pair("right", "heart"),  // Trial 21
+        Pair("right", "heart"),  // Trial 22
+        Pair("left", "heart"),   // Trial 23
+        Pair("right", "heart"),  // Trial 24
+        Pair("right", "heart"),  // Trial 25
+        Pair("left", "heart"),   // Trial 26
+        Pair("left", "heart"),   // Trial 27
+        Pair("left", "heart"),   // Trial 28
+        Pair("right", "heart"),  // Trial 29
+        Pair("left", "heart"),   // Trial 30
+        Pair("right", "heart"),  // Trial 31
+        Pair("left", "heart"),   // Trial 32
+        Pair("left", "heart"),   // Trial 33
+        Pair("left", "heart"),   // Trial 34
+        Pair("left", "heart"),   // Trial 35
+        Pair("right", "heart")   // Trial 36
     )
-    private val totalTrials = 13
-    private val blockTransitionAfterTrial = 12
+    private val totalTrials = 36
+    private val blockTransitions = mapOf(12 to "Block 1", 36 to "Block 2")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -294,7 +317,7 @@ class TaskActivity : AppCompatActivity() {
 
         // Show blank screen for 500ms then proceed to next trial or block transition
         handler.postDelayed({
-            if (currentTrial == blockTransitionAfterTrial) {
+            if (blockTransitions.containsKey(currentTrial)) {
                 showBlockTransition()
             } else {
                 startNextTrial()
@@ -315,14 +338,19 @@ class TaskActivity : AppCompatActivity() {
         rightFlower.visibility = View.GONE
         buttonContainer.visibility = View.GONE
 
-        // Show block text
-        blockText.text = "Block 1"
+        // Show appropriate block text
+        val blockName = blockTransitions[currentTrial] ?: "Block"
+        blockText.text = blockName
         blockText.visibility = View.VISIBLE
 
-        // Show block transition for 2000ms then continue
+        // Show block transition for 2000ms then continue or finish
         handler.postDelayed({
             blockText.visibility = View.GONE
-            startNextTrial()
+            if (currentTrial >= totalTrials) {
+                showFinalBlankScreen()
+            } else {
+                startNextTrial()
+            }
         }, 2000)
     }
 
