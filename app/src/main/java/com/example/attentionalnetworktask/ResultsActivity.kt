@@ -18,7 +18,6 @@ class ResultsActivity : AppCompatActivity() {
 
     private lateinit var resultsText: TextView
     private lateinit var exportButton: Button
-    private lateinit var clearButton: Button
     private lateinit var backButton: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -33,7 +32,6 @@ class ResultsActivity : AppCompatActivity() {
     private fun initViews() {
         resultsText = findViewById(R.id.resultsText)
         exportButton = findViewById(R.id.exportButton)
-        clearButton = findViewById(R.id.clearButton)
         backButton = findViewById(R.id.backButton)
     }
 
@@ -43,7 +41,6 @@ class ResultsActivity : AppCompatActivity() {
         if (results.isEmpty()) {
             resultsText.text = "No hay resultados disponibles aún.\nCompleta una sesión de prueba para ver los resultados aquí."
             exportButton.isEnabled = false
-            clearButton.isEnabled = false
         } else {
             val resultSummary = buildString {
                 appendLine("Resumen de Resultados:")
@@ -55,23 +52,18 @@ class ResultsActivity : AppCompatActivity() {
                     appendLine("  Tiempo de Respuesta: ${result.responseTime}ms")
                     appendLine("  Botón Presionado: ${result.buttonPressed}")
                     appendLine("  Resultado: ${result.result}")
-                    appendLine("  Ubicación del Corazón: ${result.stimuliLocation}")
+                    appendLine("  Ubicación del Estímulo: ${result.stimuliLocation}")
                     appendLine()
                 }
             }
             resultsText.text = resultSummary
+            exportButton.isEnabled = true
         }
     }
 
     private fun setupClickListeners() {
         exportButton.setOnClickListener {
-            exportToCSV()
-        }
-
-        clearButton.setOnClickListener {
-            TaskDataManager.clearResults(this)
-            loadResults()
-            Toast.makeText(this, "Resultados eliminados", Toast.LENGTH_SHORT).show()
+            exportAndShareCSV()
         }
 
         backButton.setOnClickListener {
@@ -79,7 +71,7 @@ class ResultsActivity : AppCompatActivity() {
         }
     }
 
-    private fun exportToCSV() {
+    private fun exportAndShareCSV() {
         val results = TaskDataManager.getResults(this)
         if (results.isEmpty()) return
 
@@ -99,16 +91,45 @@ class ResultsActivity : AppCompatActivity() {
                 }
             }
 
-            // Share the file
+            // Share the file with multiple options including WhatsApp
             val uri = FileProvider.getUriForFile(this, "${packageName}.provider", file)
-            val intent = Intent(Intent.ACTION_SEND).apply {
+            val shareIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/csv"
                 putExtra(Intent.EXTRA_STREAM, uri)
                 putExtra(Intent.EXTRA_SUBJECT, "Resultados de Tarea de Atención")
+                putExtra(Intent.EXTRA_TEXT, "Adjunto los resultados de la Tarea de Red Atencional en formato CSV.")
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
 
-            startActivity(Intent.createChooser(intent, "Compartir archivo CSV"))
+            // Create chooser with WhatsApp as preferred option
+            val chooserIntent = Intent.createChooser(shareIntent, "Compartir resultados vía:")
+
+            // Add WhatsApp as specific option if available
+            val whatsappIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/csv"
+                putExtra(Intent.EXTRA_STREAM, uri)
+                putExtra(Intent.EXTRA_TEXT, "Resultados de la Tarea de Red Atencional")
+                setPackage("com.whatsapp")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+
+            // Check if WhatsApp is installed
+            val packageManager = packageManager
+            val whatsappInfo = try {
+                packageManager.getPackageInfo("com.whatsapp", 0)
+                whatsappIntent
+            } catch (e: Exception) {
+                null
+            }
+
+            // Start the appropriate intent
+            if (whatsappInfo != null) {
+                // Show options including WhatsApp
+                startActivity(chooserIntent)
+            } else {
+                // WhatsApp not installed, show general sharing options
+                startActivity(chooserIntent)
+            }
 
         } catch (e: Exception) {
             Toast.makeText(this, "Error al exportar CSV: ${e.message}", Toast.LENGTH_LONG).show()

@@ -174,7 +174,7 @@ class TaskActivity : AppCompatActivity() {
         Pair("right", "heart")   // Trial 132
     )
     private val totalTrials = 132
-    private val blockTransitions = mapOf(12 to "Bloque 1", 36 to "Bloque 2", 72 to "Bloque 3", 132 to "Gracias por su participación")
+    private val blockTransitions = mapOf(12 to "Block 1", 36 to "Block 2", 72 to "Block 3", 132 to "Gracias por su participación")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -500,7 +500,7 @@ class TaskActivity : AppCompatActivity() {
         buttonContainer.visibility = View.GONE
 
         // Show appropriate block text
-        val blockName = blockTransitions[currentTrial] ?: "Bloque de Prueba"
+        val blockName = blockTransitions[currentTrial] ?: "Block"
         blockText.text = blockName
         blockText.visibility = View.VISIBLE
 
