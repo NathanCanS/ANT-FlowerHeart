@@ -8,6 +8,7 @@ import android.view.View
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 
@@ -23,6 +24,7 @@ class TaskActivity : AppCompatActivity() {
     private lateinit var leftButton: Button
     private lateinit var rightButton: Button
     private lateinit var buttonContainer: LinearLayout
+    private lateinit var blockText: TextView
 
     private val handler = Handler(Looper.getMainLooper())
     private var taskStartTime: Long = 0
@@ -43,9 +45,15 @@ class TaskActivity : AppCompatActivity() {
         Pair("left", "flower"),  // Trial 5
         Pair("left", "flower"),  // Trial 6
         Pair("right", "flower"), // Trial 7
-        Pair("right", "flower")  // Trial 8
+        Pair("right", "flower"), // Trial 8
+        Pair("left", "heart"),   // Trial 9
+        Pair("left", "flower"),  // Trial 10
+        Pair("left", "heart"),   // Trial 11
+        Pair("left", "flower"),  // Trial 12
+        Pair("right", "heart")   // Trial 13
     )
-    private val totalTrials = 8
+    private val totalTrials = 13
+    private val blockTransitionAfterTrial = 12
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -66,6 +74,7 @@ class TaskActivity : AppCompatActivity() {
         leftButton = findViewById(R.id.leftButton)
         rightButton = findViewById(R.id.rightButton)
         buttonContainer = findViewById(R.id.buttonContainer)
+        blockText = findViewById(R.id.blockText)
 
         setupButtonListeners()
     }
@@ -125,6 +134,7 @@ class TaskActivity : AppCompatActivity() {
         rightHeart.visibility = View.GONE
         leftFlower.visibility = View.GONE
         rightFlower.visibility = View.GONE
+        blockText.visibility = View.GONE
     }
 
     private fun showTaskScreen() {
@@ -280,11 +290,40 @@ class TaskActivity : AppCompatActivity() {
         leftFlower.visibility = View.GONE
         rightFlower.visibility = View.GONE
         buttonContainer.visibility = View.GONE
+        blockText.visibility = View.GONE
 
-        // Show blank screen for 500ms then proceed to next trial or finish
+        // Show blank screen for 500ms then proceed to next trial or block transition
         handler.postDelayed({
-            startNextTrial()
+            if (currentTrial == blockTransitionAfterTrial) {
+                showBlockTransition()
+            } else {
+                startNextTrial()
+            }
         }, 500)
+    }
+
+    private fun showBlockTransition() {
+        currentScreen = "block_transition"
+
+        // Hide all elements except block text
+        fixationCross.visibility = View.GONE
+        leftColumn.visibility = View.GONE
+        rightColumn.visibility = View.GONE
+        leftHeart.visibility = View.GONE
+        rightHeart.visibility = View.GONE
+        leftFlower.visibility = View.GONE
+        rightFlower.visibility = View.GONE
+        buttonContainer.visibility = View.GONE
+
+        // Show block text
+        blockText.text = "Block 1"
+        blockText.visibility = View.VISIBLE
+
+        // Show block transition for 2000ms then continue
+        handler.postDelayed({
+            blockText.visibility = View.GONE
+            startNextTrial()
+        }, 2000)
     }
 
     private fun showFinalBlankScreen() {
@@ -299,6 +338,7 @@ class TaskActivity : AppCompatActivity() {
         leftFlower.visibility = View.GONE
         rightFlower.visibility = View.GONE
         buttonContainer.visibility = View.GONE
+        blockText.visibility = View.GONE
 
         // Show final blank screen for 500ms then return to main menu
         handler.postDelayed({
