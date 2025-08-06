@@ -25,10 +25,13 @@ class TaskActivity : AppCompatActivity() {
     private val handler = Handler(Looper.getMainLooper())
     private var taskStartTime: Long = 0
     private var heartPosition: String = ""
-    private var slideNumber = 1
+    private var slideNumber = 0
+    private var currentTrial = 0
     private var currentScreen = "fixation"
 
     private val sessionData = mutableListOf<TaskResult>()
+    private val heartPositions = listOf("right", "left", "left", "right") // Predefined sequence
+    private val totalTrials = 4
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -57,6 +60,31 @@ class TaskActivity : AppCompatActivity() {
     }
 
     private fun startTestSequence() {
+        // Clear any existing handlers
+        handler.removeCallbacksAndMessages(null)
+
+        // Initialize trial counter
+        currentTrial = 0
+        slideNumber = 0
+
+        // Start first trial
+        startNextTrial()
+    }
+
+    private fun startNextTrial() {
+        if (currentTrial >= totalTrials) {
+            // All trials completed, show final blank screen and return to menu
+            showFinalBlankScreen()
+            return
+        }
+
+        // Increment counters
+        currentTrial++
+        slideNumber = currentTrial
+
+        // Set heart position for this trial
+        heartPosition = heartPositions[currentTrial - 1]
+
         // Screen 1: Fixation cross for 300ms
         showFixationScreen()
 
@@ -67,10 +95,16 @@ class TaskActivity : AppCompatActivity() {
 
     private fun showFixationScreen() {
         currentScreen = "fixation"
+
+        // Show only fixation cross
         fixationCross.visibility = View.VISIBLE
+
+        // Hide all other elements
         leftColumn.visibility = View.GONE
         rightColumn.visibility = View.GONE
         buttonContainer.visibility = View.GONE
+        leftHeart.visibility = View.GONE
+        rightHeart.visibility = View.GONE
     }
 
     private fun showTaskScreen() {
@@ -88,18 +122,21 @@ class TaskActivity : AppCompatActivity() {
         // Reset buttons
         resetButtons()
 
-        // Randomly position heart
-        heartPosition = if (Math.random() < 0.5) "left" else "right"
+        // Use predefined heart position for this trial
         showHeart()
 
         // Hide heart after 1200ms
         handler.postDelayed({
-            hideHeart()
+            if (currentScreen == "task") {  // Only hide if still in task screen
+                hideHeart()
+            }
         }, 1200)
 
         // Auto-advance after 4000ms
         handler.postDelayed({
-            handleTimeout()
+            if (currentScreen == "task") {  // Only timeout if still in task screen
+                handleTimeout()
+            }
         }, 4000)
     }
 
@@ -122,7 +159,8 @@ class TaskActivity : AppCompatActivity() {
     private fun handleButtonPress(buttonSide: String) {
         if (currentScreen != "task") return
 
-        handler.removeCallbacksAndMessages(null) // Cancel timeout
+        // Clear all pending handlers to prevent conflicts
+        handler.removeCallbacksAndMessages(null)
 
         val responseTime = System.currentTimeMillis() - taskStartTime
         val isCorrect = buttonSide == heartPosition
@@ -140,7 +178,7 @@ class TaskActivity : AppCompatActivity() {
         )
         sessionData.add(result)
 
-        // Brief delay to show result, then proceed
+        // Brief delay to show result, then proceed to next trial or end
         handler.postDelayed({
             showBlankScreen()
         }, 500)
@@ -199,7 +237,24 @@ class TaskActivity : AppCompatActivity() {
         rightHeart.visibility = View.GONE
         buttonContainer.visibility = View.GONE
 
-        // Show blank screen for 500ms then return to main menu
+        // Show blank screen for 500ms then proceed to next trial or finish
+        handler.postDelayed({
+            startNextTrial()
+        }, 500)
+    }
+
+    private fun showFinalBlankScreen() {
+        currentScreen = "blank"
+
+        // Hide all elements
+        fixationCross.visibility = View.GONE
+        leftColumn.visibility = View.GONE
+        rightColumn.visibility = View.GONE
+        leftHeart.visibility = View.GONE
+        rightHeart.visibility = View.GONE
+        buttonContainer.visibility = View.GONE
+
+        // Show final blank screen for 500ms then return to main menu
         handler.postDelayed({
             returnToMainMenu()
         }, 500)
