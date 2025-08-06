@@ -41,21 +41,21 @@ class ResultsActivity : AppCompatActivity() {
         val results = TaskDataManager.getResults(this)
 
         if (results.isEmpty()) {
-            resultsText.text = "No results available yet.\nComplete a test session to see results here."
+            resultsText.text = "No hay resultados disponibles aún.\nCompleta una sesión de prueba para ver los resultados aquí."
             exportButton.isEnabled = false
             clearButton.isEnabled = false
         } else {
             val resultSummary = buildString {
-                appendLine("Results Summary:")
-                appendLine("Total trials: ${results.size}")
+                appendLine("Resumen de Resultados:")
+                appendLine("Total de ensayos: ${results.size}")
                 appendLine()
 
                 results.forEachIndexed { index, result ->
-                    appendLine("Trial ${index + 1}:")
-                    appendLine("  Response Time: ${result.responseTime}ms")
-                    appendLine("  Button Pressed: ${result.buttonPressed}")
-                    appendLine("  Result: ${result.result}")
-                    appendLine("  Heart Position: ${result.correctPosition}")
+                    appendLine("Ensayo ${index + 1}:")
+                    appendLine("  Tiempo de Respuesta: ${result.responseTime}ms")
+                    appendLine("  Botón Presionado: ${result.buttonPressed}")
+                    appendLine("  Resultado: ${result.result}")
+                    appendLine("  Ubicación del Corazón: ${result.stimuliLocation}")
                     appendLine()
                 }
             }
@@ -71,7 +71,7 @@ class ResultsActivity : AppCompatActivity() {
         clearButton.setOnClickListener {
             TaskDataManager.clearResults(this)
             loadResults()
-            Toast.makeText(this, "Results cleared", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Resultados eliminados", Toast.LENGTH_SHORT).show()
         }
 
         backButton.setOnClickListener {
@@ -85,13 +85,13 @@ class ResultsActivity : AppCompatActivity() {
 
         try {
             val timestamp = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.getDefault()).format(Date())
-            val fileName = "attention_task_$timestamp.csv"
+            val fileName = "tarea_atencion_$timestamp.csv"
 
             val file = File(getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS), fileName)
 
             FileWriter(file).use { writer ->
-                // Write header
-                writer.append("Trial Number,Block,Image Type,Condition,Stimuli Location,Correct Position,Button Pressed,Result,Response Time\n")
+                // Write header in Spanish with updated column names
+                writer.append("Tarea #,Bloque,Tipo de Estímulo,Condición,Ubicación del Estímulo,Respuesta Correcta,Botón Presionado,Resultado,Tiempo de Respuesta\n")
 
                 // Write data
                 results.forEach { result ->
@@ -104,14 +104,14 @@ class ResultsActivity : AppCompatActivity() {
             val intent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/csv"
                 putExtra(Intent.EXTRA_STREAM, uri)
-                putExtra(Intent.EXTRA_SUBJECT, "Attention Task Results")
+                putExtra(Intent.EXTRA_SUBJECT, "Resultados de Tarea de Atención")
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
 
-            startActivity(Intent.createChooser(intent, "Share CSV file"))
+            startActivity(Intent.createChooser(intent, "Compartir archivo CSV"))
 
         } catch (e: Exception) {
-            Toast.makeText(this, "Error exporting CSV: ${e.message}", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Error al exportar CSV: ${e.message}", Toast.LENGTH_LONG).show()
         }
     }
 }

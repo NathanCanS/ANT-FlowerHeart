@@ -174,7 +174,7 @@ class TaskActivity : AppCompatActivity() {
         Pair("right", "heart")   // Trial 132
     )
     private val totalTrials = 132
-    private val blockTransitions = mapOf(12 to "Block 1", 36 to "Block 2", 72 to "Block 3", 132 to "Gracias por su participación")
+    private val blockTransitions = mapOf(12 to "Bloque 1", 36 to "Bloque 2", 72 to "Bloque 3", 132 to "Gracias por su participación")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -213,8 +213,8 @@ class TaskActivity : AppCompatActivity() {
         currentTrial = 0
         slideNumber = 0
 
-        // Start first trial
-        startNextTrial()
+        // Show "Bloque de prueba" screen first
+        showBlockTransition()
     }
 
     private fun startNextTrial() {
@@ -228,12 +228,12 @@ class TaskActivity : AppCompatActivity() {
         currentTrial++
         slideNumber = currentTrial
 
-        // Determine current block
+        // Determine current block in Spanish
         currentBlock = when {
-            currentTrial <= 12 -> "Initial Mixed"
-            currentTrial <= 36 -> "Block 1"
-            currentTrial <= 72 -> "Block 2"
-            else -> "Block 3"
+            currentTrial <= 12 -> "Bloque de Prueba"
+            currentTrial <= 36 -> "Bloque 1"
+            currentTrial <= 72 -> "Bloque 2"
+            else -> "Bloque 3"
         }
 
         // Set image position and type for this trial
@@ -341,8 +341,12 @@ class TaskActivity : AppCompatActivity() {
             System.currentTimeMillis() - taskStartTime
         }
 
-        // Determine condition and correct response
-        val condition = if (currentImageType == "heart") "congruent" else "incongruent"
+        // Determine condition and correct response in Spanish
+        val condition = if (currentImageType == "heart") "congruente" else "incongruente"
+        val imageTypeSpanish = if (currentImageType == "heart") "corazón" else "flor"
+        val stimuliLocationSpanish = if (imagePosition == "left") "izquierda" else "derecha"
+        val buttonPressedSpanish = if (buttonSide == "left") "izquierda" else "derecha"
+
         val correctPosition = if (currentImageType == "heart") {
             // For hearts: correct button is same side as image
             imagePosition
@@ -350,6 +354,7 @@ class TaskActivity : AppCompatActivity() {
             // For flowers: correct button is opposite side of image
             if (imagePosition == "left") "right" else "left"
         }
+        val correctPositionSpanish = if (correctPosition == "left") "izquierda" else "derecha"
 
         val isCorrect = buttonSide == correctPosition
 
@@ -360,12 +365,12 @@ class TaskActivity : AppCompatActivity() {
         val result = TaskResult(
             trialNumber = slideNumber,
             block = currentBlock,
-            imageType = currentImageType,
+            imageType = imageTypeSpanish,
             condition = condition,
-            stimuliLocation = imagePosition,
-            correctPosition = correctPosition,
-            buttonPressed = buttonSide,
-            result = if (isCorrect) "Checkmark" else "Cross",
+            stimuliLocation = stimuliLocationSpanish,
+            correctPosition = correctPositionSpanish,
+            buttonPressed = buttonPressedSpanish,
+            result = if (isCorrect) "Correcto" else "Incorrecto",
             responseTime = responseTime
         )
         sessionData.add(result)
@@ -386,23 +391,27 @@ class TaskActivity : AppCompatActivity() {
             4000
         }
 
-        // Determine condition and correct response
-        val condition = if (currentImageType == "heart") "congruent" else "incongruent"
+        // Determine condition and correct response in Spanish
+        val condition = if (currentImageType == "heart") "congruente" else "incongruente"
+        val imageTypeSpanish = if (currentImageType == "heart") "corazón" else "flor"
+        val stimuliLocationSpanish = if (imagePosition == "left") "izquierda" else "derecha"
+
         val correctPosition = if (currentImageType == "heart") {
             imagePosition
         } else {
             if (imagePosition == "left") "right" else "left"
         }
+        val correctPositionSpanish = if (correctPosition == "left") "izquierda" else "derecha"
 
         val result = TaskResult(
             trialNumber = slideNumber,
             block = currentBlock,
-            imageType = currentImageType,
+            imageType = imageTypeSpanish,
             condition = condition,
-            stimuliLocation = imagePosition,
-            correctPosition = correctPosition,
+            stimuliLocation = stimuliLocationSpanish,
+            correctPosition = correctPositionSpanish,
             buttonPressed = "NA",
-            result = "Timeout",
+            result = "Tiempo agotado",
             responseTime = responseTime
         )
         sessionData.add(result)
@@ -475,7 +484,7 @@ class TaskActivity : AppCompatActivity() {
         buttonContainer.visibility = View.GONE
 
         // Show appropriate block text
-        val blockName = blockTransitions[currentTrial] ?: "Block"
+        val blockName = blockTransitions[currentTrial] ?: "Bloque de prueba"
         blockText.text = blockName
         blockText.visibility = View.VISIBLE
 
