@@ -77,7 +77,9 @@ class ResultsActivity : AppCompatActivity() {
 
         try {
             val timestamp = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.getDefault()).format(Date())
-            val fileName = "tarea_atencion_$timestamp.csv"
+            val subjectNum = TaskDataManager.getSubjectNumber(this)
+            val testNum = TaskDataManager.getTestNumber(this)
+            val fileName = "Flores_Corazones_Sujeto_${subjectNum}_Prueba_${testNum}_$timestamp.csv"
 
             val file = File(getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS), fileName)
 
@@ -96,8 +98,8 @@ class ResultsActivity : AppCompatActivity() {
             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/csv"
                 putExtra(Intent.EXTRA_STREAM, uri)
-                putExtra(Intent.EXTRA_SUBJECT, "Resultados de Tarea de Atención")
-                putExtra(Intent.EXTRA_TEXT, "Adjunto los resultados de la Tarea de Red Atencional en formato CSV.")
+                putExtra(Intent.EXTRA_SUBJECT, "Resultados de Tarea de Atención - Sujeto $subjectNum")
+                putExtra(Intent.EXTRA_TEXT, "Adjunto los resultados de la Tarea de Red Atencional del Sujeto $subjectNum, Prueba $testNum en formato CSV.")
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
 
@@ -108,7 +110,7 @@ class ResultsActivity : AppCompatActivity() {
             val whatsappIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/csv"
                 putExtra(Intent.EXTRA_STREAM, uri)
-                putExtra(Intent.EXTRA_TEXT, "Resultados de la Tarea de Red Atencional")
+                putExtra(Intent.EXTRA_TEXT, "Resultados Tarea Atencional - Sujeto $subjectNum, Prueba $testNum")
                 setPackage("com.whatsapp")
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }

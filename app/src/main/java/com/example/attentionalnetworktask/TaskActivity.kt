@@ -35,6 +35,8 @@ class TaskActivity : AppCompatActivity() {
     private var currentTrial = 0
     private var currentScreen = "fixation"
     private var currentBlock = ""
+    private var subjectNumber = ""
+    private var testNumber = ""
 
     private val sessionData = mutableListOf<TaskResult>()
 
@@ -179,6 +181,10 @@ class TaskActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_task)
+
+        // Get subject and test numbers from intent
+        subjectNumber = intent.getStringExtra("SUBJECT_NUMBER") ?: "000"
+        testNumber = intent.getStringExtra("TEST_NUMBER") ?: "0"
 
         initViews()
         startTestSequence()
@@ -537,7 +543,7 @@ class TaskActivity : AppCompatActivity() {
 
     private fun returnToMainMenu() {
         // Save results to shared preferences or database here if needed
-        TaskDataManager.saveResults(this, sessionData)
+        TaskDataManager.saveResults(this, sessionData, subjectNumber, testNumber)
 
         val intent = Intent(this, MainActivity::class.java)
         intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
