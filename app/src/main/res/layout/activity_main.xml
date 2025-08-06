@@ -30,22 +30,20 @@
 
     <Button
         android:id="@+id/playButton"
-        android:layout_width="120dp"
-        android:layout_height="120dp"
+        android:layout_width="80dp"
+        android:layout_height="80dp"
         android:text="▶"
-        android:textSize="48sp"
+        android:textSize="32sp"
         android:textColor="#ffffff"
         android:background="@drawable/circular_button"
         android:layout_marginBottom="32dp" />
 
-    <!-- Subject and Test Number Input Fields -->
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:layout_marginBottom="16dp">
+        android:layout_marginTop="16dp">
 
-        <!-- Subject Number -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -66,7 +64,7 @@
                 android:id="@+id/subjectNumberEditText"
                 android:layout_width="100dp"
                 android:layout_height="48dp"
-                android:inputType="number"
+                android:inputType="text"
                 android:hint=""
                 android:textSize="16sp"
                 android:gravity="center"
@@ -75,7 +73,6 @@
 
         </LinearLayout>
 
-        <!-- Test Number -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -95,7 +92,7 @@
                 android:id="@+id/testNumberEditText"
                 android:layout_width="100dp"
                 android:layout_height="48dp"
-                android:inputType="number"
+                android:inputType="text"
                 android:hint=""
                 android:textSize="16sp"
                 android:gravity="center"
@@ -105,14 +102,5 @@
         </LinearLayout>
 
     </LinearLayout>
-
-    <Button
-        android:id="@+id/resultsButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Ver Resultados"
-        android:textSize="16sp"
-        android:padding="16dp"
-        android:layout_marginTop="16dp" />
 
 </LinearLayout>

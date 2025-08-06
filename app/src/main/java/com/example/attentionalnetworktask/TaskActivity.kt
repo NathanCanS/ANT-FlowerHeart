@@ -25,6 +25,8 @@ class TaskActivity : AppCompatActivity() {
     private lateinit var rightButton: Button
     private lateinit var buttonContainer: LinearLayout
     private lateinit var blockText: TextView
+    private lateinit var pauseButton: Button
+    private lateinit var stopButton: Button
 
     private val handler = Handler(Looper.getMainLooper())
     private var taskStartTime: Long = 0
@@ -37,6 +39,9 @@ class TaskActivity : AppCompatActivity() {
     private var currentBlock = ""
     private var subjectNumber = ""
     private var testNumber = ""
+    private var isPaused = false
+    private var pauseStartTime: Long = 0
+    private var totalPausedTime: Long = 0
 
     private val sessionData = mutableListOf<TaskResult>()
 
@@ -202,6 +207,8 @@ class TaskActivity : AppCompatActivity() {
         rightButton = findViewById(R.id.rightButton)
         buttonContainer = findViewById(R.id.buttonContainer)
         blockText = findViewById(R.id.blockText)
+        pauseButton = findViewById(R.id.pauseButton)
+        stopButton = findViewById(R.id.stopButton)
 
         // Force button colors programmatically
         leftButton.backgroundTintList = null
@@ -210,11 +217,119 @@ class TaskActivity : AppCompatActivity() {
         rightButton.setBackgroundResource(R.drawable.gray_button)
 
         setupButtonListeners()
+        setupControlButtons()
     }
 
     private fun setupButtonListeners() {
         leftButton.setOnClickListener { handleButtonPress("left") }
         rightButton.setOnClickListener { handleButtonPress("right") }
+    }
+
+    private fun setupControlButtons() {
+        // Show control buttons during tasks
+        pauseButton.visibility = View.VISIBLE
+        stopButton.visibility = View.VISIBLE
+
+        pauseButton.setOnClickListener {
+            togglePause()
+        }
+
+        stopButton.setOnClickListener {
+            stopTest()
+        }
+    }
+
+    private fun togglePause() {
+        if (isPaused) {
+            // Resume
+            isPaused = false
+            totalPausedTime += System.currentTimeMillis() - pauseStartTime
+            pauseButton.text = "Pausa"
+
+            // Continue with current screen logic
+            continueCurrentScreen()
+        } else {
+            // Pause
+            isPaused = true
+            pauseStartTime = System.currentTimeMillis()
+            pauseButton.text = "Continuar"
+
+            // Remove all pending callbacks
+            handler.removeCallbacksAndMessages(null)
+        }
+    }
+
+    private fun continueCurrentScreen() {
+        when (currentScreen) {
+            "fixation" -> {
+                // Continue fixation screen
+                handler.postDelayed({
+                    showTaskScreen()
+                }, 50) // Small delay to continue
+            }
+            "task" -> {
+                // Continue task screen - need to calculate remaining time
+                val elapsedSinceTaskStart = System.currentTimeMillis() - taskStartTime - totalPausedTime
+                val remainingImageTime = 1200 - elapsedSinceTaskStart
+                val remainingTotalTime = 4000 - elapsedSinceTaskStart
+
+                if (remainingImageTime > 0 && imageDisappearTime == 0L) {
+                    // Image still should be visible
+                    handler.postDelayed({
+                        if (currentScreen == "task") {
+                            imageDisappearTime = System.currentTimeMillis()
+                            hideImage()
+                        }
+                    }, remainingImageTime)
+                }
+
+                if (remainingTotalTime > 0) {
+                    // Auto-advance timeout
+                    handler.postDelayed({
+                        if (currentScreen == "task") {
+                            handleTimeout()
+                        }
+                    }, remainingTotalTime)
+                }
+            }
+            "block_transition" -> {
+                // Continue block transition
+                handler.postDelayed({
+                    blockText.visibility = View.GONE
+                    if (currentTrial >= totalTrials) {
+                        showFinalBlankScreen()
+                    } else {
+                        startNextTrial()
+                    }
+                }, 100) // Small delay to continue
+            }
+            "blank" -> {
+                // Continue blank screen
+                handler.postDelayed({
+                    if (blockTransitions.containsKey(currentTrial)) {
+                        showBlockTransition()
+                    } else {
+                        startNextTrial()
+                    }
+                }, 100) // Small delay to continue
+            }
+        }
+    }
+
+    private fun stopTest() {
+        // Stop all handlers
+        handler.removeCallbacksAndMessages(null)
+
+        // Hide control buttons
+        pauseButton.visibility = View.GONE
+        stopButton.visibility = View.GONE
+
+        // Go directly to results with current data
+        TaskDataManager.saveResults(this, sessionData, subjectNumber, testNumber)
+        val intent = Intent(this, ResultsActivity::class.java)
+        intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
+        startActivity(intent)
+        finish()
     }
 
     private fun startTestSequence() {
@@ -263,6 +378,9 @@ class TaskActivity : AppCompatActivity() {
 
     private fun showFixationScreen() {
         currentScreen = "fixation"
+
+        // Reset pause variables for new trial
+        totalPausedTime = 0
 
         // Show only fixation cross
         fixationCross.visibility = View.VISIBLE
@@ -340,17 +458,17 @@ class TaskActivity : AppCompatActivity() {
     }
 
     private fun handleButtonPress(buttonSide: String) {
-        if (currentScreen != "task") return
+        if (currentScreen != "task" || isPaused) return
 
         // Clear all pending handlers to prevent conflicts
         handler.removeCallbacksAndMessages(null)
 
-        // Calculate response time from image disappearance
+        // Calculate response time from image disappearance, accounting for pauses
         val responseTime = if (imageDisappearTime > 0) {
-            System.currentTimeMillis() - imageDisappearTime
+            System.currentTimeMillis() - imageDisappearTime - totalPausedTime
         } else {
             // If button pressed before image disappeared, calculate from task start
-            System.currentTimeMillis() - taskStartTime
+            System.currentTimeMillis() - taskStartTime - totalPausedTime
         }
 
         // Determine condition and correct response in Spanish
@@ -542,10 +660,11 @@ class TaskActivity : AppCompatActivity() {
     }
 
     private fun returnToMainMenu() {
-        // Save results to shared preferences or database here if needed
+        // Save results to shared preferences
         TaskDataManager.saveResults(this, sessionData, subjectNumber, testNumber)
 
-        val intent = Intent(this, MainActivity::class.java)
+        // Go directly to results screen instead of main menu
+        val intent = Intent(this, ResultsActivity::class.java)
         intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
         startActivity(intent)
         finish()

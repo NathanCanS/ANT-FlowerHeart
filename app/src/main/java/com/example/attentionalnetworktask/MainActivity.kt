@@ -10,7 +10,6 @@ import androidx.appcompat.app.AppCompatActivity
 
 class MainActivity : AppCompatActivity() {
     private lateinit var playButton: Button
-    private lateinit var resultsButton: Button
     private lateinit var titleText: TextView
     private lateinit var instructionText: TextView
     private lateinit var subjectNumberEditText: EditText
@@ -26,7 +25,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun initViews() {
         playButton = findViewById(R.id.playButton)
-        resultsButton = findViewById(R.id.resultsButton)
         titleText = findViewById(R.id.titleText)
         instructionText = findViewById(R.id.instructionText)
         subjectNumberEditText = findViewById(R.id.subjectNumberEditText)
@@ -49,14 +47,12 @@ class MainActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
+            // Clear previous results before starting new test
+            TaskDataManager.clearResults(this)
+
             val intent = Intent(this, TaskActivity::class.java)
             intent.putExtra("SUBJECT_NUMBER", subjectNumber)
             intent.putExtra("TEST_NUMBER", testNumber)
-            startActivity(intent)
-        }
-
-        resultsButton.setOnClickListener {
-            val intent = Intent(this, ResultsActivity::class.java)
             startActivity(intent)
         }
     }
