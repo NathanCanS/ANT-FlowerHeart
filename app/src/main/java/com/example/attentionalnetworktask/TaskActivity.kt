@@ -42,6 +42,8 @@ class TaskActivity : AppCompatActivity() {
     private var isPaused = false
     private var pauseStartTime: Long = 0
     private var totalPausedTime: Long = 0
+    private var imageShowTime: Long = 0  // When image was shown
+    private var isImageVisible = false   // Track if image should be visible
 
     private val sessionData = mutableListOf<TaskResult>()
 
@@ -181,7 +183,7 @@ class TaskActivity : AppCompatActivity() {
         Pair("right", "heart")   // Trial 132
     )
     private val totalTrials = 132
-    private val blockTransitions = mapOf(12 to "Block 1", 36 to "Block 2", 72 to "Block 3", 132 to "Gracias por su participación")
+    private val blockTransitions = mapOf(12 to "Bloque 1", 36 to "Bloque 2", 72 to "Bloque 3", 132 to "Gracias por su participación")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -230,6 +232,12 @@ class TaskActivity : AppCompatActivity() {
         pauseButton.visibility = View.VISIBLE
         stopButton.visibility = View.VISIBLE
 
+        // Force white background colors programmatically
+        pauseButton.backgroundTintList = null
+        stopButton.backgroundTintList = null
+        pauseButton.setBackgroundResource(R.drawable.hidden_button)
+        stopButton.setBackgroundResource(R.drawable.hidden_button)
+
         pauseButton.setOnClickListener {
             togglePause()
         }
@@ -262,56 +270,77 @@ class TaskActivity : AppCompatActivity() {
     private fun continueCurrentScreen() {
         when (currentScreen) {
             "fixation" -> {
-                // Continue fixation screen
+                // Continue fixation screen - small delay to continue
                 handler.postDelayed({
-                    showTaskScreen()
-                }, 50) // Small delay to continue
+                    if (!isPaused) showTaskScreen()
+                }, 50)
             }
             "task" -> {
-                // Continue task screen - need to calculate remaining time
-                val elapsedSinceTaskStart = System.currentTimeMillis() - taskStartTime - totalPausedTime
-                val remainingImageTime = 1200 - elapsedSinceTaskStart
-                val remainingTotalTime = 4000 - elapsedSinceTaskStart
+                // Continue task screen - calculate remaining times accounting for pauses
+                val currentTime = System.currentTimeMillis()
+                val elapsedSinceTaskStart = currentTime - taskStartTime - totalPausedTime
+                val elapsedSinceImageShow = currentTime - imageShowTime - totalPausedTime
 
-                if (remainingImageTime > 0 && imageDisappearTime == 0L) {
-                    // Image still should be visible
+                // Handle image visibility
+                val remainingImageTime = 1200 - elapsedSinceImageShow
+                if (remainingImageTime > 0 && isImageVisible && imageDisappearTime == 0L) {
+                    // Image should still be visible - make sure it's shown
+                    showImage()
+
+                    // Schedule image disappearance
                     handler.postDelayed({
-                        if (currentScreen == "task") {
+                        if (currentScreen == "task" && !isPaused) {
                             imageDisappearTime = System.currentTimeMillis()
+                            isImageVisible = false
                             hideImage()
                         }
                     }, remainingImageTime)
+                } else if (remainingImageTime <= 0 && isImageVisible) {
+                    // Image time has passed - hide it immediately
+                    if (imageDisappearTime == 0L) {
+                        imageDisappearTime = System.currentTimeMillis()
+                    }
+                    isImageVisible = false
+                    hideImage()
                 }
 
+                // Handle total trial timeout
+                val remainingTotalTime = 4000 - elapsedSinceTaskStart
                 if (remainingTotalTime > 0) {
-                    // Auto-advance timeout
                     handler.postDelayed({
-                        if (currentScreen == "task") {
+                        if (currentScreen == "task" && !isPaused) {
                             handleTimeout()
                         }
                     }, remainingTotalTime)
+                } else {
+                    // Time has already passed - timeout immediately
+                    handleTimeout()
                 }
             }
             "block_transition" -> {
                 // Continue block transition
                 handler.postDelayed({
-                    blockText.visibility = View.GONE
-                    if (currentTrial >= totalTrials) {
-                        showFinalBlankScreen()
-                    } else {
-                        startNextTrial()
+                    if (!isPaused) {
+                        blockText.visibility = View.GONE
+                        if (currentTrial >= totalTrials) {
+                            showFinalBlankScreen()
+                        } else {
+                            startNextTrial()
+                        }
                     }
-                }, 100) // Small delay to continue
+                }, 100)
             }
             "blank" -> {
                 // Continue blank screen
                 handler.postDelayed({
-                    if (blockTransitions.containsKey(currentTrial)) {
-                        showBlockTransition()
-                    } else {
-                        startNextTrial()
+                    if (!isPaused) {
+                        if (blockTransitions.containsKey(currentTrial)) {
+                            showBlockTransition()
+                        } else {
+                            startNextTrial()
+                        }
                     }
-                }, 100) // Small delay to continue
+                }, 100)
             }
         }
     }
@@ -379,8 +408,10 @@ class TaskActivity : AppCompatActivity() {
     private fun showFixationScreen() {
         currentScreen = "fixation"
 
-        // Reset pause variables for new trial
+        // Reset pause variables and image state for new trial
         totalPausedTime = 0
+        isImageVisible = false
+        imageDisappearTime = 0
 
         // Show only fixation cross
         fixationCross.visibility = View.VISIBLE
@@ -399,6 +430,9 @@ class TaskActivity : AppCompatActivity() {
     private fun showTaskScreen() {
         currentScreen = "task"
         taskStartTime = System.currentTimeMillis()
+        imageShowTime = taskStartTime
+        imageDisappearTime = 0 // Reset for new trial
+        isImageVisible = true
 
         // Keep fixation cross visible during task
         fixationCross.visibility = View.VISIBLE
@@ -416,15 +450,16 @@ class TaskActivity : AppCompatActivity() {
 
         // Hide image after 1200ms and record the time
         handler.postDelayed({
-            if (currentScreen == "task") {  // Only hide if still in task screen
+            if (currentScreen == "task" && !isPaused) {
                 imageDisappearTime = System.currentTimeMillis()
+                isImageVisible = false
                 hideImage()
             }
         }, 1200)
 
         // Auto-advance after 4000ms
         handler.postDelayed({
-            if (currentScreen == "task") {  // Only timeout if still in task screen
+            if (currentScreen == "task" && !isPaused) {
                 handleTimeout()
             }
         }, 4000)
@@ -624,7 +659,7 @@ class TaskActivity : AppCompatActivity() {
         buttonContainer.visibility = View.GONE
 
         // Show appropriate block text
-        val blockName = blockTransitions[currentTrial] ?: "Block"
+        val blockName = blockTransitions[currentTrial] ?: "Bloque de Prueba"
         blockText.text = blockName
         blockText.visibility = View.VISIBLE
 
