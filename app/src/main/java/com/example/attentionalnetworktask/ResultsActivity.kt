@@ -91,11 +91,11 @@ class ResultsActivity : AppCompatActivity() {
 
             FileWriter(file).use { writer ->
                 // Write header
-                writer.append("Slide Number,Response Time (ms),Button Pressed,Result (Checkmark/Cross),Correct Position,Image Type\n")
+                writer.append("Trial Number,Block,Image Type,Condition,Stimuli Location,Correct Position,Button Pressed,Result,Response Time\n")
 
                 // Write data
                 results.forEach { result ->
-                    writer.append("${result.slideNumber},${result.responseTime},${result.buttonPressed},${result.result},${result.correctPosition},${result.imageType}\n")
+                    writer.append("${result.trialNumber},${result.block},${result.imageType},${result.condition},${result.stimuliLocation},${result.correctPosition},${result.buttonPressed},${result.result},${result.responseTime}\n")
                 }
             }
 

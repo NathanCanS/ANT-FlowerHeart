@@ -28,11 +28,13 @@ class TaskActivity : AppCompatActivity() {
 
     private val handler = Handler(Looper.getMainLooper())
     private var taskStartTime: Long = 0
+    private var imageDisappearTime: Long = 0
     private var imagePosition: String = ""
     private var currentImageType: String = "" // "heart" or "flower"
     private var slideNumber = 0
     private var currentTrial = 0
     private var currentScreen = "fixation"
+    private var currentBlock = ""
 
     private val sessionData = mutableListOf<TaskResult>()
 
@@ -73,10 +75,106 @@ class TaskActivity : AppCompatActivity() {
         Pair("left", "heart"),   // Trial 33
         Pair("left", "heart"),   // Trial 34
         Pair("left", "heart"),   // Trial 35
-        Pair("right", "heart")   // Trial 36
+        Pair("right", "heart"),  // Trial 36
+        Pair("right", "flower"), // Trial 37
+        Pair("right", "flower"), // Trial 38
+        Pair("left", "flower"),  // Trial 39
+        Pair("right", "flower"), // Trial 40
+        Pair("left", "flower"),  // Trial 41
+        Pair("right", "flower"), // Trial 42
+        Pair("right", "flower"), // Trial 43
+        Pair("left", "flower"),  // Trial 44
+        Pair("left", "flower"),  // Trial 45
+        Pair("left", "flower"),  // Trial 46
+        Pair("right", "flower"), // Trial 47
+        Pair("right", "flower"), // Trial 48
+        Pair("right", "flower"), // Trial 49
+        Pair("right", "flower"), // Trial 50
+        Pair("left", "flower"),  // Trial 51
+        Pair("right", "flower"), // Trial 52
+        Pair("left", "flower"),  // Trial 53
+        Pair("left", "flower"),  // Trial 54
+        Pair("right", "flower"), // Trial 55
+        Pair("right", "flower"), // Trial 56
+        Pair("right", "flower"), // Trial 57
+        Pair("left", "flower"),  // Trial 58
+        Pair("right", "flower"), // Trial 59
+        Pair("left", "flower"),  // Trial 60
+        Pair("left", "flower"),  // Trial 61
+        Pair("left", "flower"),  // Trial 62
+        Pair("right", "flower"), // Trial 63
+        Pair("right", "flower"), // Trial 64
+        Pair("left", "flower"),  // Trial 65
+        Pair("left", "flower"),  // Trial 66
+        Pair("left", "flower"),  // Trial 67
+        Pair("right", "flower"), // Trial 68
+        Pair("right", "flower"), // Trial 69
+        Pair("left", "flower"),  // Trial 70
+        Pair("left", "flower"),  // Trial 71
+        Pair("left", "flower"),  // Trial 72
+        Pair("left", "heart"),   // Trial 73
+        Pair("left", "flower"),  // Trial 74
+        Pair("left", "heart"),   // Trial 75
+        Pair("right", "heart"),  // Trial 76
+        Pair("left", "heart"),   // Trial 77
+        Pair("right", "heart"),  // Trial 78
+        Pair("right", "heart"),  // Trial 79
+        Pair("right", "flower"), // Trial 80
+        Pair("right", "heart"),  // Trial 81
+        Pair("right", "heart"),  // Trial 82
+        Pair("right", "heart"),  // Trial 83
+        Pair("left", "heart"),   // Trial 84
+        Pair("left", "heart"),   // Trial 85
+        Pair("right", "flower"), // Trial 86
+        Pair("right", "heart"),  // Trial 87
+        Pair("left", "heart"),   // Trial 88
+        Pair("left", "heart"),   // Trial 89
+        Pair("left", "flower"),  // Trial 90
+        Pair("left", "heart"),   // Trial 91
+        Pair("right", "heart"),  // Trial 92
+        Pair("left", "heart"),   // Trial 93
+        Pair("left", "heart"),   // Trial 94
+        Pair("right", "heart"),  // Trial 95
+        Pair("left", "heart"),   // Trial 96
+        Pair("left", "heart"),   // Trial 97
+        Pair("left", "heart"),   // Trial 98
+        Pair("left", "heart"),   // Trial 99
+        Pair("right", "heart"),  // Trial 100
+        Pair("left", "heart"),   // Trial 101
+        Pair("right", "flower"), // Trial 102
+        Pair("right", "heart"),  // Trial 103
+        Pair("left", "heart"),   // Trial 104
+        Pair("right", "flower"), // Trial 105
+        Pair("right", "heart"),  // Trial 106
+        Pair("right", "heart"),  // Trial 107
+        Pair("left", "flower"),  // Trial 108
+        Pair("left", "heart"),   // Trial 109
+        Pair("right", "heart"),  // Trial 110
+        Pair("right", "flower"), // Trial 111
+        Pair("left", "heart"),   // Trial 112
+        Pair("right", "heart"),  // Trial 113
+        Pair("left", "heart"),   // Trial 114
+        Pair("left", "flower"),  // Trial 115
+        Pair("right", "heart"),  // Trial 116
+        Pair("right", "heart"),  // Trial 117
+        Pair("right", "heart"),  // Trial 118
+        Pair("right", "heart"),  // Trial 119
+        Pair("left", "heart"),   // Trial 120
+        Pair("right", "heart"),  // Trial 121
+        Pair("left", "heart"),   // Trial 122
+        Pair("left", "flower"),  // Trial 123
+        Pair("left", "heart"),   // Trial 124
+        Pair("left", "heart"),   // Trial 125
+        Pair("right", "heart"),  // Trial 126
+        Pair("left", "heart"),   // Trial 127
+        Pair("right", "heart"),  // Trial 128
+        Pair("right", "flower"), // Trial 129
+        Pair("right", "heart"),  // Trial 130
+        Pair("left", "flower"),  // Trial 131
+        Pair("right", "heart")   // Trial 132
     )
-    private val totalTrials = 36
-    private val blockTransitions = mapOf(12 to "Block 1", 36 to "Block 2")
+    private val totalTrials = 132
+    private val blockTransitions = mapOf(12 to "Block 1", 36 to "Block 2", 72 to "Block 3", 132 to "Gracias por su participación")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -130,6 +228,14 @@ class TaskActivity : AppCompatActivity() {
         currentTrial++
         slideNumber = currentTrial
 
+        // Determine current block
+        currentBlock = when {
+            currentTrial <= 12 -> "Initial Mixed"
+            currentTrial <= 36 -> "Block 1"
+            currentTrial <= 72 -> "Block 2"
+            else -> "Block 3"
+        }
+
         // Set image position and type for this trial
         val (position, imageType) = trialConfigs[currentTrial - 1]
         imagePosition = position
@@ -178,9 +284,10 @@ class TaskActivity : AppCompatActivity() {
         // Show the appropriate image (heart or flower)
         showImage()
 
-        // Hide image after 1200ms
+        // Hide image after 1200ms and record the time
         handler.postDelayed({
             if (currentScreen == "task") {  // Only hide if still in task screen
+                imageDisappearTime = System.currentTimeMillis()
                 hideImage()
             }
         }, 1200)
@@ -226,29 +333,40 @@ class TaskActivity : AppCompatActivity() {
         // Clear all pending handlers to prevent conflicts
         handler.removeCallbacksAndMessages(null)
 
-        val responseTime = System.currentTimeMillis() - taskStartTime
+        // Calculate response time from image disappearance
+        val responseTime = if (imageDisappearTime > 0) {
+            System.currentTimeMillis() - imageDisappearTime
+        } else {
+            // If button pressed before image disappeared, calculate from task start
+            System.currentTimeMillis() - taskStartTime
+        }
 
-        // Determine if response is correct based on image type
-        val isCorrect = if (currentImageType == "heart") {
+        // Determine condition and correct response
+        val condition = if (currentImageType == "heart") "congruent" else "incongruent"
+        val correctPosition = if (currentImageType == "heart") {
             // For hearts: correct button is same side as image
-            buttonSide == imagePosition
+            imagePosition
         } else {
             // For flowers: correct button is opposite side of image
-            (buttonSide == "left" && imagePosition == "right") ||
-                    (buttonSide == "right" && imagePosition == "left")
+            if (imagePosition == "left") "right" else "left"
         }
+
+        val isCorrect = buttonSide == correctPosition
 
         // Update button appearance
         updateButtonAppearance(buttonSide, isCorrect)
 
         // Save result
         val result = TaskResult(
-            slideNumber = slideNumber,
-            responseTime = responseTime,
+            trialNumber = slideNumber,
+            block = currentBlock,
+            imageType = currentImageType,
+            condition = condition,
+            stimuliLocation = imagePosition,
+            correctPosition = correctPosition,
             buttonPressed = buttonSide,
             result = if (isCorrect) "Checkmark" else "Cross",
-            correctPosition = imagePosition,
-            imageType = currentImageType
+            responseTime = responseTime
         )
         sessionData.add(result)
 
@@ -261,13 +379,31 @@ class TaskActivity : AppCompatActivity() {
     private fun handleTimeout() {
         if (currentScreen != "task") return
 
+        // Calculate response time from image disappearance for timeout
+        val responseTime = if (imageDisappearTime > 0) {
+            4000 - (imageDisappearTime - taskStartTime)
+        } else {
+            4000
+        }
+
+        // Determine condition and correct response
+        val condition = if (currentImageType == "heart") "congruent" else "incongruent"
+        val correctPosition = if (currentImageType == "heart") {
+            imagePosition
+        } else {
+            if (imagePosition == "left") "right" else "left"
+        }
+
         val result = TaskResult(
-            slideNumber = slideNumber,
-            responseTime = 4000,
-            buttonPressed = "timeout",
+            trialNumber = slideNumber,
+            block = currentBlock,
+            imageType = currentImageType,
+            condition = condition,
+            stimuliLocation = imagePosition,
+            correctPosition = correctPosition,
+            buttonPressed = "NA",
             result = "Timeout",
-            correctPosition = imagePosition,
-            imageType = currentImageType
+            responseTime = responseTime
         )
         sessionData.add(result)
 
