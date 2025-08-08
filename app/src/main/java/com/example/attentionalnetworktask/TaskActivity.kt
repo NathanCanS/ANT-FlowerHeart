@@ -63,6 +63,10 @@ class TaskActivity : AppCompatActivity() {
 
     private var correctPlayer: MediaPlayer? = null
     private var incorrectPlayer: MediaPlayer? = null
+    private var instructionsPlayer: MediaPlayer? = null
+    private var instructions2Player: MediaPlayer? = null
+    private var instructions3Player: MediaPlayer? = null
+    private var ready3Player: MediaPlayer? = null
 
     private val sessionData = mutableListOf<TaskResult>()
     private val practiceSessionData = mutableListOf<TaskResult>() // Store practice data separately
@@ -214,9 +218,9 @@ class TaskActivity : AppCompatActivity() {
     private val phases = listOf(
         PhaseInfo("Bloque de Prueba 1", 1..4, "Bloque de Prueba 1", showReadyScreen = true),
         PhaseInfo("Bloque 1", 13..36, "Bloque 1"),
-        PhaseInfo("Bloque de Prueba 2", 5..8, "Bloque de Prueba 2"),
+        PhaseInfo("Bloque de Prueba 2", 5..8, "Bloque de Prueba 2", showReadyScreen = true),
         PhaseInfo("Bloque 2", 37..72, "Bloque 2"),
-        PhaseInfo("Bloque de Prueba 3", 9..12, "Bloque de Prueba 3"),
+        PhaseInfo("Bloque de Prueba 3", 9..12, "Bloque de Prueba 3", showReadyScreen = true), // ← AÑADIR showReadyScreen = true
         PhaseInfo("Bloque 3", 73..132, "Bloque 3")
     )
 
@@ -276,10 +280,18 @@ class TaskActivity : AppCompatActivity() {
             // Initialize audio players
             correctPlayer = MediaPlayer.create(this, R.raw.correcto)
             incorrectPlayer = MediaPlayer.create(this, R.raw.incorrecto)
+            instructionsPlayer = MediaPlayer.create(this, R.raw.instrucciones_1)
+            instructions2Player = MediaPlayer.create(this, R.raw.instrucciones_2)
+            instructions3Player = MediaPlayer.create(this, R.raw.instrucciones_3)
+            ready3Player = MediaPlayer.create(this, R.raw.ready_3)
 
             // Set volume (optional - adjust as needed)
             correctPlayer?.setVolume(0.8f, 0.8f)
             incorrectPlayer?.setVolume(0.8f, 0.8f)
+            instructionsPlayer?.setVolume(0.9f, 0.9f)
+            instructions2Player?.setVolume(0.9f, 0.9f)
+            instructions3Player?.setVolume(0.9f, 0.9f)
+            ready3Player?.setVolume(0.9f, 0.9f)
         } catch (e: Exception) {
             // Handle case where audio files don't exist or can't be loaded
             e.printStackTrace()
@@ -324,7 +336,7 @@ class TaskActivity : AppCompatActivity() {
                 isRepeatingPractice = false
             }
 
-            // Move to next phase (Bloque 1)
+            // Move to next phase
             currentPhase++
             if (currentPhase < phases.size) {
                 showBlockTransition(phases[currentPhase].blockText)
@@ -341,9 +353,28 @@ class TaskActivity : AppCompatActivity() {
             // Mark that we're repeating practice
             isRepeatingPractice = true
 
-            // Reset to phase 0 (Bloque de Prueba 1)
-            currentPhase = 0
-            showBlockTransition(phases[currentPhase].blockText)
+            // MODIFICAR ESTA LÓGICA para manejar todos los bloques de prueba
+            when (currentPhase) {
+                0 -> {
+                    // Repetir Bloque de Prueba 1
+                    currentPhase = 0
+                    showBlockTransition(phases[currentPhase].blockText)
+                }
+                2 -> {
+                    // Repetir Bloque de Prueba 2
+                    currentPhase = 2
+                    showBlockTransition(phases[currentPhase].blockText)
+                }
+                4 -> {
+                    // Repetir Bloque de Prueba 3
+                    currentPhase = 4
+                    showBlockTransition(phases[currentPhase].blockText)
+                }
+                else -> {
+                    // Fallback - repetir bloque actual
+                    showBlockTransition(phases[currentPhase].blockText)
+                }
+            }
         }
     }
 
@@ -364,6 +395,64 @@ class TaskActivity : AppCompatActivity() {
 
             // Remove all pending callbacks
             handler.removeCallbacksAndMessages(null)
+
+            // ← AÑADIR: Pausar audio de instrucciones si está sonando
+            pauseInstructionsAudio()
+        }
+    }
+
+    private fun pauseInstructionsAudio() {
+        try {
+            instructionsPlayer?.let { player ->
+                if (player.isPlaying) {
+                    player.pause()
+                }
+            }
+            instructions2Player?.let { player ->
+                if (player.isPlaying) {
+                    player.pause()
+                }
+            }
+            instructions3Player?.let { player ->
+                if (player.isPlaying) {
+                    player.pause()
+                }
+            }
+            ready3Player?.let { player ->
+                if (player.isPlaying) {
+                    player.pause()
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
+
+    private fun resumeInstructionsAudio() {
+        try {
+            instructionsPlayer?.let { player ->
+                if (!player.isPlaying) {
+                    player.start()
+                }
+            }
+            instructions2Player?.let { player ->
+                if (!player.isPlaying) {
+                    player.start()
+                }
+            }
+            instructions3Player?.let { player ->
+                if (!player.isPlaying) {
+                    player.start()
+                }
+            }
+            ready3Player?.let { player ->
+                if (!player.isPlaying) {
+                    player.start()
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
 
@@ -418,13 +507,21 @@ class TaskActivity : AppCompatActivity() {
                 }
             }
             "block_transition" -> {
-                // Continue block transition
-                handler.postDelayed({
-                    if (!isPaused) {
-                        blockText.visibility = View.GONE
-                        proceedToNextPhase()
+                // ← MODIFICAR: Reanudar audio para cualquier bloque con audio
+                when (blockText.text.toString()) {
+                    "Bloque de Prueba 1", "Bloque de Prueba 2", "Bloque de Prueba 3", "Bloque 3" -> {
+                        resumeInstructionsAudio()
                     }
-                }, 100)
+                    else -> {
+                        // Continue block transition for other blocks
+                        handler.postDelayed({
+                            if (!isPaused) {
+                                blockText.visibility = View.GONE
+                                proceedToNextPhase()
+                            }
+                        }, 100)
+                    }
+                }
             }
             "blank" -> {
                 // Continue blank screen
@@ -512,7 +609,7 @@ class TaskActivity : AppCompatActivity() {
             // Phase completed, check if we need to show ready screen
             val currentPhaseInfo = phases[currentPhase]
             if (currentPhaseInfo.showReadyScreen) {
-                // Show ready screen after Bloque de Prueba 1
+                // Show ready screen after practice blocks
                 showReadyScreen()
             } else {
                 // Move to next phase
@@ -527,6 +624,7 @@ class TaskActivity : AppCompatActivity() {
             }
         }
     }
+
 
     private fun showReadyScreen() {
         currentScreen = "ready"
@@ -700,7 +798,8 @@ class TaskActivity : AppCompatActivity() {
         )
 
         // Add to appropriate data list
-        if (isRepeatingPractice && currentPhase == 0) {
+        if (isRepeatingPractice && (currentPhase == 0 || currentPhase == 2 || currentPhase == 4)) {
+            // Solo agregar a practice data si estamos repitiendo cualquier Bloque de Prueba (1, 2, o 3)
             practiceSessionData.add(result)
         } else {
             sessionData.add(result)
@@ -709,7 +808,7 @@ class TaskActivity : AppCompatActivity() {
         // Brief delay to let audio play, then proceed to next trial or end
         handler.postDelayed({
             showBlankScreen()
-        }, 1000) // Increased delay to allow audio to play
+        }, 1000)
     }
 
     private fun handleTimeout() {
@@ -753,7 +852,8 @@ class TaskActivity : AppCompatActivity() {
         )
 
         // Add to appropriate data list
-        if (isRepeatingPractice && currentPhase == 0) {
+        if (isRepeatingPractice && (currentPhase == 0 || currentPhase == 2 || currentPhase == 4)) {
+            // Solo agregar a practice data si estamos repitiendo cualquier Bloque de Prueba (1, 2, o 3)
             practiceSessionData.add(result)
         } else {
             sessionData.add(result)
@@ -856,11 +956,79 @@ class TaskActivity : AppCompatActivity() {
         blockText.text = text
         blockText.visibility = View.VISIBLE
 
-        // Show block transition for 2000ms then continue
-        handler.postDelayed({
-            blockText.visibility = View.GONE
-            proceedToNextPhase()
-        }, 2000)
+        // ← MODIFICAR: Manejo específico para bloques con audio
+        when (text) {
+            "Bloque de Prueba 1" -> {
+                playInstructionsAudioWithCallback(instructionsPlayer)
+            }
+            "Bloque de Prueba 2" -> {
+                playInstructionsAudioWithCallback(instructions2Player)
+            }
+            "Bloque de Prueba 3" -> {
+                playInstructionsAudioWithCallback(instructions3Player)
+            }
+            "Bloque 3" -> {
+                playInstructionsAudioWithCallback(ready3Player) // ← AÑADIR
+            }
+            else -> {
+                // Para otros bloques, usar el timing normal de 2000ms
+                handler.postDelayed({
+                    if (!isPaused && currentScreen == "block_transition") {
+                        blockText.visibility = View.GONE
+                        proceedToNextPhase()
+                    }
+                }, 2000)
+            }
+        }
+    }
+
+    private fun playInstructionsAudioWithCallback(player: MediaPlayer?) {
+        try {
+            player?.let { audioPlayer ->
+                if (audioPlayer.isPlaying) {
+                    audioPlayer.stop()
+                    audioPlayer.prepare()
+                }
+
+                // Configurar listener para cuando termine el audio
+                audioPlayer.setOnCompletionListener {
+                    // Una vez que termina el audio, esperar 2000ms adicionales y continuar
+                    handler.postDelayed({
+                        if (!isPaused && currentScreen == "block_transition") {
+                            blockText.visibility = View.GONE
+                            proceedToNextPhase()
+                        }
+                    }, 2000)
+                }
+
+                // Iniciar reproducción
+                audioPlayer.start()
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            // En caso de error, usar timing normal como fallback
+            handler.postDelayed({
+                if (!isPaused && currentScreen == "block_transition") {
+                    blockText.visibility = View.GONE
+                    proceedToNextPhase()
+                }
+            }, 2000)
+        }
+    }
+
+    private fun playInstructionsAudio() {
+        try {
+            instructionsPlayer?.let { player ->
+                if (player.isPlaying) {
+                    player.stop()
+                    player.prepare()
+                }
+                player.start()
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            // En caso de error, continuar sin audio
+        }
     }
 
     private fun showFinalScreen() {
@@ -932,5 +1100,9 @@ class TaskActivity : AppCompatActivity() {
         handler.removeCallbacksAndMessages(null)
         correctPlayer?.release()
         incorrectPlayer?.release()
+        instructionsPlayer?.release()
+        instructions2Player?.release()
+        instructions3Player?.release()
+        ready3Player?.release()
     }
 }
