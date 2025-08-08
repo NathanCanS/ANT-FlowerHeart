@@ -5,28 +5,28 @@
     android:orientation="vertical"
     android:gravity="center"
     android:background="#f5f5f5"
-    android:padding="32dp">
+    android:padding="16dp">
 
     <TextView
         android:id="@+id/titleText"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Flores y Corazones"
-        android:textSize="32sp"
+        android:text="Tarea de Red Atencional"
+        android:textSize="28sp"
         android:textStyle="bold"
         android:textColor="#333333"
         android:gravity="center"
-        android:layout_marginBottom="16dp" />
+        android:layout_marginBottom="12dp" />
 
     <TextView
         android:id="@+id/instructionText"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Enfócate en el centro, luego responde a la ubicación del estímulo rojo"
-        android:textSize="18sp"
+        android:text=""
+        android:textSize="16sp"
         android:textColor="#666666"
         android:gravity="center"
-        android:layout_marginBottom="48dp" />
+        android:layout_marginBottom="24dp" />
 
     <Button
         android:id="@+id/playButton"
@@ -36,74 +36,213 @@
         android:textSize="48sp"
         android:textColor="#ffffff"
         android:background="@drawable/circular_button"
-        android:layout_marginBottom="32dp" />
+        android:layout_marginBottom="24dp" />
 
-    <!-- Subject and Test Number Input Fields -->
-    <LinearLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:layout_marginTop="16dp">
+    <!-- Form Fields in 3 Columns -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
 
-        <!-- Subject Number -->
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:layout_marginBottom="8dp">
+            android:gravity="center_horizontal">
 
-            <TextView
-                android:layout_width="120dp"
+            <!-- Column 1 -->
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="# de Sujeto:"
-                android:textSize="16sp"
-                android:textColor="#333333"
-                android:gravity="end"
-                android:layout_marginEnd="8dp" />
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:padding="8dp">
 
-            <EditText
-                android:id="@+id/subjectNumberEditText"
-                android:layout_width="100dp"
-                android:layout_height="48dp"
-                android:inputType="text"
-                android:hint=""
-                android:textSize="16sp"
-                android:gravity="center"
-                android:background="@android:drawable/edit_text"
-                android:maxLength="3" />
+                <!-- Nombre del aplicador -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Nombre del aplicador:"
+                    android:textSize="12sp"
+                    android:textColor="#333333"
+                    android:layout_marginBottom="4dp" />
+
+                <EditText
+                    android:id="@+id/aplicadorEditText"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:inputType="text"
+                    android:hint=""
+                    android:textSize="12sp"
+                    android:gravity="center"
+                    android:background="@android:drawable/edit_text"
+                    android:layout_marginBottom="12dp" />
+
+                <!-- Numero de tablet -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Número de tablet:"
+                    android:textSize="12sp"
+                    android:textColor="#333333"
+                    android:layout_marginBottom="4dp" />
+
+                <EditText
+                    android:id="@+id/tabletEditText"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:inputType="text"
+                    android:hint=""
+                    android:textSize="12sp"
+                    android:gravity="center"
+                    android:background="@android:drawable/edit_text"
+                    android:layout_marginBottom="12dp" />
+
+                <!-- # de Sujeto -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="# de Sujeto:"
+                    android:textSize="12sp"
+                    android:textColor="#333333"
+                    android:layout_marginBottom="4dp" />
+
+                <EditText
+                    android:id="@+id/subjectNumberEditText"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:inputType="text"
+                    android:hint=""
+                    android:textSize="12sp"
+                    android:gravity="center"
+                    android:background="@android:drawable/edit_text"
+                    android:maxLength="3"
+                    android:layout_marginBottom="12dp" />
+
+            </LinearLayout>
+
+            <!-- Column 2 -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:padding="8dp">
+
+                <!-- Escuela -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Escuela:"
+                    android:textSize="12sp"
+                    android:textColor="#333333"
+                    android:layout_marginBottom="4dp" />
+
+                <EditText
+                    android:id="@+id/escuelaEditText"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:inputType="text"
+                    android:hint=""
+                    android:textSize="12sp"
+                    android:gravity="center"
+                    android:background="@android:drawable/edit_text"
+                    android:layout_marginBottom="12dp" />
+
+                <!-- Nombre del participante -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Nombre del participante:"
+                    android:textSize="12sp"
+                    android:textColor="#333333"
+                    android:layout_marginBottom="4dp" />
+
+                <EditText
+                    android:id="@+id/participanteEditText"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:inputType="text"
+                    android:hint=""
+                    android:textSize="12sp"
+                    android:gravity="center"
+                    android:background="@android:drawable/edit_text"
+                    android:layout_marginBottom="12dp" />
+
+                <!-- # de Prueba -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="# de Prueba:"
+                    android:textSize="12sp"
+                    android:textColor="#333333"
+                    android:layout_marginBottom="4dp" />
+
+                <EditText
+                    android:id="@+id/testNumberEditText"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:inputType="text"
+                    android:hint=""
+                    android:textSize="12sp"
+                    android:gravity="center"
+                    android:background="@android:drawable/edit_text"
+                    android:maxLength="3"
+                    android:layout_marginBottom="12dp" />
+
+            </LinearLayout>
+
+            <!-- Column 3 -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:padding="8dp">
+
+                <!-- Grado -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Grado:"
+                    android:textSize="12sp"
+                    android:textColor="#333333"
+                    android:layout_marginBottom="4dp" />
+
+                <EditText
+                    android:id="@+id/gradoEditText"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:inputType="text"
+                    android:hint=""
+                    android:textSize="12sp"
+                    android:gravity="center"
+                    android:background="@android:drawable/edit_text"
+                    android:layout_marginBottom="12dp" />
+
+                <!-- Grupo -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Grupo:"
+                    android:textSize="12sp"
+                    android:textColor="#333333"
+                    android:layout_marginBottom="4dp" />
+
+                <Spinner
+                    android:id="@+id/grupoSpinner"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_marginBottom="12dp" />
+
+                <!-- Espacio vacío para balancear -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp" />
+
+            </LinearLayout>
 
         </LinearLayout>
 
-        <!-- Test Number -->
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
-
-            <TextView
-                android:layout_width="120dp"
-                android:layout_height="wrap_content"
-                android:text="# de Prueba:"
-                android:textSize="16sp"
-                android:textColor="#333333"
-                android:gravity="end"
-                android:layout_marginEnd="8dp" />
-
-            <EditText
-                android:id="@+id/testNumberEditText"
-                android:layout_width="100dp"
-                android:layout_height="48dp"
-                android:inputType="text"
-                android:hint=""
-                android:textSize="16sp"
-                android:gravity="center"
-                android:background="@android:drawable/edit_text"
-                android:maxLength="3" />
-
-        </LinearLayout>
-
-    </LinearLayout>
+    </ScrollView>
 
 </LinearLayout>

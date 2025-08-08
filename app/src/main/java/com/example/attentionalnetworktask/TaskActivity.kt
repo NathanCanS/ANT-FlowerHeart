@@ -1,6 +1,7 @@
 package com.example.attentionalnetworktask
 
 import android.content.Intent
+import android.media.MediaPlayer
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -35,8 +36,15 @@ class TaskActivity : AppCompatActivity() {
     private var currentImageType: String = "" // "heart" or "flower"
     private var slideNumber = 0
     private var currentTrial = 0
+    private var actualTrialNumber = 0 // Número real del ensayo (1-132)
     private var currentScreen = "fixation"
     private var currentBlock = ""
+    private var aplicador = ""
+    private var tablet = ""
+    private var escuela = ""
+    private var participante = ""
+    private var grado = ""
+    private var grupo = ""
     private var subjectNumber = ""
     private var testNumber = ""
     private var isPaused = false
@@ -44,10 +52,14 @@ class TaskActivity : AppCompatActivity() {
     private var totalPausedTime: Long = 0
     private var imageShowTime: Long = 0  // When image was shown
     private var isImageVisible = false   // Track if image should be visible
+    private var currentPhase = 0 // Track which phase we're in (0-12)
+
+    private var correctPlayer: MediaPlayer? = null
+    private var incorrectPlayer: MediaPlayer? = null
 
     private val sessionData = mutableListOf<TaskResult>()
 
-    // Trial configurations: position and type
+    // Trial configurations: position and type (unchanged)
     private val trialConfigs = listOf(
         Pair("right", "heart"),  // Trial 1
         Pair("left", "heart"),   // Trial 2
@@ -182,14 +194,34 @@ class TaskActivity : AppCompatActivity() {
         Pair("left", "flower"),  // Trial 131
         Pair("right", "heart")   // Trial 132
     )
-    private val totalTrials = 132
-    private val blockTransitions = mapOf(12 to "Bloque 1", 36 to "Bloque 2", 72 to "Bloque 3", 132 to "Gracias por su participación")
+
+    // Define the new flow structure
+    private data class PhaseInfo(
+        val blockText: String,
+        val trialRange: IntRange,
+        val blockName: String
+    )
+
+    private val phases = listOf(
+        PhaseInfo("Bloque de Prueba 1", 1..4, "Bloque de Prueba 1"),
+        PhaseInfo("Bloque 1", 13..36, "Bloque 1"),
+        PhaseInfo("Bloque de Prueba 2", 5..8, "Bloque de Prueba 2"),
+        PhaseInfo("Bloque 2", 37..72, "Bloque 2"),
+        PhaseInfo("Bloque de Prueba 3", 9..12, "Bloque de Prueba 3"),
+        PhaseInfo("Bloque 3", 73..132, "Bloque 3")
+    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_task)
 
-        // Get subject and test numbers from intent
+        // Get all form data from intent
+        aplicador = intent.getStringExtra("APLICADOR") ?: ""
+        tablet = intent.getStringExtra("TABLET") ?: ""
+        escuela = intent.getStringExtra("ESCUELA") ?: ""
+        participante = intent.getStringExtra("PARTICIPANTE") ?: ""
+        grado = intent.getStringExtra("GRADO") ?: ""
+        grupo = intent.getStringExtra("GRUPO") ?: "GC"
         subjectNumber = intent.getStringExtra("SUBJECT_NUMBER") ?: "000"
         testNumber = intent.getStringExtra("TEST_NUMBER") ?: "0"
 
@@ -220,6 +252,22 @@ class TaskActivity : AppCompatActivity() {
 
         setupButtonListeners()
         setupControlButtons()
+        setupAudioPlayers()
+    }
+
+    private fun setupAudioPlayers() {
+        try {
+            // Initialize audio players
+            correctPlayer = MediaPlayer.create(this, R.raw.correcto)
+            incorrectPlayer = MediaPlayer.create(this, R.raw.incorrecto)
+
+            // Set volume (optional - adjust as needed)
+            correctPlayer?.setVolume(0.8f, 0.8f)
+            incorrectPlayer?.setVolume(0.8f, 0.8f)
+        } catch (e: Exception) {
+            // Handle case where audio files don't exist or can't be loaded
+            e.printStackTrace()
+        }
     }
 
     private fun setupButtonListeners() {
@@ -275,6 +323,7 @@ class TaskActivity : AppCompatActivity() {
                     if (!isPaused) showTaskScreen()
                 }, 50)
             }
+
             "task" -> {
                 // Continue task screen - calculate remaining times accounting for pauses
                 val currentTime = System.currentTimeMillis()
@@ -317,28 +366,22 @@ class TaskActivity : AppCompatActivity() {
                     handleTimeout()
                 }
             }
+
             "block_transition" -> {
                 // Continue block transition
                 handler.postDelayed({
                     if (!isPaused) {
                         blockText.visibility = View.GONE
-                        if (currentTrial >= totalTrials) {
-                            showFinalBlankScreen()
-                        } else {
-                            startNextTrial()
-                        }
+                        proceedToNextPhase()
                     }
                 }, 100)
             }
+
             "blank" -> {
                 // Continue blank screen
                 handler.postDelayed({
                     if (!isPaused) {
-                        if (blockTransitions.containsKey(currentTrial)) {
-                            showBlockTransition()
-                        } else {
-                            startNextTrial()
-                        }
+                        startNextTrial()
                     }
                 }, 100)
             }
@@ -365,44 +408,64 @@ class TaskActivity : AppCompatActivity() {
         // Clear any existing handlers
         handler.removeCallbacksAndMessages(null)
 
-        // Initialize trial counter
+        // Initialize counters
+        currentPhase = 0
         currentTrial = 0
+        actualTrialNumber = 0
         slideNumber = 0
 
-        // Show "Bloque de prueba" screen first
-        showBlockTransition()
+        // Start with the first block transition
+        showBlockTransition(phases[currentPhase].blockText)
+    }
+
+    private fun proceedToNextPhase() {
+        if (currentPhase < phases.size) {
+            val phase = phases[currentPhase]
+            // Set up the trial range for this phase
+            val trialList = phase.trialRange.toList()
+            currentTrial = 0
+            currentBlock = phase.blockName
+            startTrialsForPhase(trialList)
+        } else {
+            // All phases completed
+            showFinalScreen()
+        }
+    }
+
+    private fun startTrialsForPhase(trialList: List<Int>) {
+        if (currentTrial < trialList.size) {
+            actualTrialNumber = trialList[currentTrial]
+            slideNumber = actualTrialNumber
+
+            // Set image position and type for this trial
+            val (position, imageType) = trialConfigs[actualTrialNumber - 1]
+            imagePosition = position
+            currentImageType = imageType
+
+            // Screen 1: Fixation cross for 300ms
+            showFixationScreen()
+
+            handler.postDelayed({
+                showTaskScreen()
+            }, 300)
+        } else {
+            // Phase completed, move to next phase
+            currentPhase++
+            if (currentPhase < phases.size) {
+                // Show next block transition
+                showBlockTransition(phases[currentPhase].blockText)
+            } else {
+                // All phases completed
+                showFinalScreen()
+            }
+        }
     }
 
     private fun startNextTrial() {
-        if (currentTrial >= totalTrials) {
-            // All trials completed, show final blank screen and return to menu
-            showFinalBlankScreen()
-            return
-        }
-
-        // Increment counters
+        val phase = phases[currentPhase]
+        val trialList = phase.trialRange.toList()
         currentTrial++
-        slideNumber = currentTrial
-
-        // Determine current block in Spanish
-        currentBlock = when {
-            currentTrial <= 12 -> "Bloque de Prueba"
-            currentTrial <= 36 -> "Bloque 1"
-            currentTrial <= 72 -> "Bloque 2"
-            else -> "Bloque 3"
-        }
-
-        // Set image position and type for this trial
-        val (position, imageType) = trialConfigs[currentTrial - 1]
-        imagePosition = position
-        currentImageType = imageType
-
-        // Screen 1: Fixation cross for 300ms
-        showFixationScreen()
-
-        handler.postDelayed({
-            showTaskScreen()
-        }, 300)
+        startTrialsForPhase(trialList)
     }
 
     private fun showFixationScreen() {
@@ -528,6 +591,12 @@ class TaskActivity : AppCompatActivity() {
 
         // Save result
         val result = TaskResult(
+            aplicador = aplicador,
+            tablet = tablet,
+            escuela = escuela,
+            participante = participante,
+            grado = grado,
+            grupo = grupo,
             trialNumber = slideNumber,
             block = currentBlock,
             imageType = imageTypeSpanish,
@@ -540,10 +609,10 @@ class TaskActivity : AppCompatActivity() {
         )
         sessionData.add(result)
 
-        // Brief delay to show result, then proceed to next trial or end
+        // Brief delay to let audio play, then proceed to next trial or end
         handler.postDelayed({
             showBlankScreen()
-        }, 500)
+        }, 1000) // Increased delay to allow audio to play
     }
 
     private fun handleTimeout() {
@@ -569,6 +638,12 @@ class TaskActivity : AppCompatActivity() {
         val correctPositionSpanish = if (correctPosition == "left") "izquierda" else "derecha"
 
         val result = TaskResult(
+            aplicador = aplicador,
+            tablet = tablet,
+            escuela = escuela,
+            participante = participante,
+            grado = grado,
+            grupo = grupo,
             trialNumber = slideNumber,
             block = currentBlock,
             imageType = imageTypeSpanish,
@@ -585,26 +660,44 @@ class TaskActivity : AppCompatActivity() {
     }
 
     private fun updateButtonAppearance(pressedButton: String, isCorrect: Boolean) {
-        if (pressedButton == "left") {
-            if (isCorrect) {
-                leftButton.text = "✓"
-                leftButton.setTextColor(ContextCompat.getColor(this, android.R.color.black))
-                // Set checkmark color to green
-                leftButton.setTextColor(android.graphics.Color.parseColor("#82E495"))
-            } else {
-                leftButton.text = "✗"
-                leftButton.setTextColor(ContextCompat.getColor(this, android.R.color.holo_red_dark))
-            }
+        // Play appropriate audio instead of showing text
+        if (isCorrect) {
+            playCorrectSound()
         } else {
-            if (isCorrect) {
-                rightButton.text = "✓"
-                rightButton.setTextColor(ContextCompat.getColor(this, android.R.color.black))
-                // Set checkmark color to green
-                rightButton.setTextColor(android.graphics.Color.parseColor("#82E495"))
-            } else {
-                rightButton.text = "✗"
-                rightButton.setTextColor(ContextCompat.getColor(this, android.R.color.holo_red_dark))
+            playIncorrectSound()
+        }
+
+        // Keep buttons in their normal state (no text changes)
+        // The audio provides the feedback instead of visual symbols
+    }
+
+    private fun playCorrectSound() {
+        try {
+            correctPlayer?.let { player ->
+                if (player.isPlaying) {
+                    player.stop()
+                    player.prepare()
+                }
+                player.start()
             }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            // Fallback: could show visual feedback if audio fails
+        }
+    }
+
+    private fun playIncorrectSound() {
+        try {
+            incorrectPlayer?.let { player ->
+                if (player.isPlaying) {
+                    player.stop()
+                    player.prepare()
+                }
+                player.start()
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            // Fallback: could show visual feedback if audio fails
         }
     }
 
@@ -635,17 +728,13 @@ class TaskActivity : AppCompatActivity() {
         buttonContainer.visibility = View.GONE
         blockText.visibility = View.GONE
 
-        // Show blank screen for 500ms then proceed to next trial or block transition
+        // Show blank screen for 500ms then proceed to next trial
         handler.postDelayed({
-            if (blockTransitions.containsKey(currentTrial)) {
-                showBlockTransition()
-            } else {
-                startNextTrial()
-            }
+            startNextTrial()
         }, 500)
     }
 
-    private fun showBlockTransition() {
+    private fun showBlockTransition(text: String) {
         currentScreen = "block_transition"
 
         // Hide all elements except block text
@@ -658,19 +747,38 @@ class TaskActivity : AppCompatActivity() {
         rightFlower.visibility = View.GONE
         buttonContainer.visibility = View.GONE
 
-        // Show appropriate block text
-        val blockName = blockTransitions[currentTrial] ?: "Bloque de Prueba"
-        blockText.text = blockName
+        // Show block text
+        blockText.text = text
         blockText.visibility = View.VISIBLE
 
-        // Show block transition for 2000ms then continue or finish
+        // Show block transition for 2000ms then continue
         handler.postDelayed({
             blockText.visibility = View.GONE
-            if (currentTrial >= totalTrials) {
-                showFinalBlankScreen()
-            } else {
-                startNextTrial()
-            }
+            proceedToNextPhase()
+        }, 2000)
+    }
+
+    private fun showFinalScreen() {
+        currentScreen = "block_transition"
+
+        // Hide all elements except block text
+        fixationCross.visibility = View.GONE
+        leftColumn.visibility = View.GONE
+        rightColumn.visibility = View.GONE
+        leftHeart.visibility = View.GONE
+        rightHeart.visibility = View.GONE
+        leftFlower.visibility = View.GONE
+        rightFlower.visibility = View.GONE
+        buttonContainer.visibility = View.GONE
+
+        // Show final message
+        blockText.text = "Gracias por su participación"
+        blockText.visibility = View.VISIBLE
+
+        // Show final message for 2000ms then show blank and return to menu
+        handler.postDelayed({
+            blockText.visibility = View.GONE
+            showFinalBlankScreen()
         }, 2000)
     }
 
@@ -708,5 +816,7 @@ class TaskActivity : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
         handler.removeCallbacksAndMessages(null)
+        correctPlayer?.release()
+        incorrectPlayer?.release()
     }
 }

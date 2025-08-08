@@ -39,7 +39,8 @@ class ResultsActivity : AppCompatActivity() {
         val results = TaskDataManager.getResults(this)
 
         if (results.isEmpty()) {
-            resultsText.text = "No hay resultados disponibles aún.\nCompleta una sesión de prueba para ver los resultados aquí."
+            resultsText.text =
+                "No hay resultados disponibles aún.\nCompleta una sesión de prueba para ver los resultados aquí."
             exportButton.isEnabled = false
         } else {
             val resultSummary = buildString {
@@ -80,7 +81,8 @@ class ResultsActivity : AppCompatActivity() {
         if (results.isEmpty()) return
 
         try {
-            val timestamp = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.getDefault()).format(Date())
+            val timestamp =
+                SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.getDefault()).format(Date())
             val subjectNum = TaskDataManager.getSubjectNumber(this)
             val testNum = TaskDataManager.getTestNumber(this)
             val fileName = "Flores_Corazones_Sujeto_${subjectNum}_Prueba_${testNum}_$timestamp.csv"
@@ -88,22 +90,28 @@ class ResultsActivity : AppCompatActivity() {
             val file = File(getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS), fileName)
 
             FileWriter(file).use { writer ->
-                // Write header in Spanish with updated column names
-                writer.append("Tarea #,Bloque,Tipo de Estímulo,Condición,Ubicación del Estímulo,Respuesta Correcta,Botón Presionado,Resultado,Tiempo de Respuesta\n")
+                // Write header in Spanish with new columns at the beginning
+                writer.append("Nombre del Aplicador,Número de Tablet,Escuela,Nombre del Participante,Grado,Grupo,Tarea #,Bloque,Tipo de Estímulo,Condición,Ubicación del Estímulo,Respuesta Correcta,Botón Presionado,Resultado,Tiempo de Respuesta\n")
 
                 // Write data
                 results.forEach { result ->
-                    writer.append("${result.trialNumber},${result.block},${result.imageType},${result.condition},${result.stimuliLocation},${result.correctPosition},${result.buttonPressed},${result.result},${result.responseTime}\n")
+                    writer.append("${result.aplicador},${result.tablet},${result.escuela},${result.participante},${result.grado},${result.grupo},${result.trialNumber},${result.block},${result.imageType},${result.condition},${result.stimuliLocation},${result.correctPosition},${result.buttonPressed},${result.result},${result.responseTime}\n")
                 }
             }
 
             // Share the file with multiple options including WhatsApp
             val uri = FileProvider.getUriForFile(this, "${packageName}.provider", file)
+            val aplicador = TaskDataManager.getAplicador(this)
+            val participante = TaskDataManager.getParticipante(this)
+
             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/csv"
                 putExtra(Intent.EXTRA_STREAM, uri)
-                putExtra(Intent.EXTRA_SUBJECT, "Resultados de Tarea de Atención - Sujeto $subjectNum")
-                putExtra(Intent.EXTRA_TEXT, "Adjunto los resultados de la Tarea de Red Atencional del Sujeto $subjectNum, Prueba $testNum en formato CSV.")
+                putExtra(Intent.EXTRA_SUBJECT, "Resultados FloresyCorazones - $participante")
+                putExtra(
+                    Intent.EXTRA_TEXT,
+                    "Resultados de $participante aplicados por $aplicador - Sujeto $subjectNum, Prueba $testNum"
+                )
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
 
@@ -114,7 +122,7 @@ class ResultsActivity : AppCompatActivity() {
             val whatsappIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/csv"
                 putExtra(Intent.EXTRA_STREAM, uri)
-                putExtra(Intent.EXTRA_TEXT, "Resultados Tarea Atencional - Sujeto $subjectNum, Prueba $testNum")
+                putExtra(Intent.EXTRA_TEXT, "Resultados FloresyCorazones - $participante")
                 setPackage("com.whatsapp")
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }

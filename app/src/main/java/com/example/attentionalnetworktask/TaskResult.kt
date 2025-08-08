@@ -1,6 +1,12 @@
 package com.example.attentionalnetworktask
 
 data class TaskResult(
+    val aplicador: String,
+    val tablet: String,
+    val escuela: String,
+    val participante: String,
+    val grado: String,
+    val grupo: String,
     val trialNumber: Int,
     val block: String,
     val imageType: String, // "corazón" or "flor"
