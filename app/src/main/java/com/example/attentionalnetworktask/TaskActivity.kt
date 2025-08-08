@@ -29,6 +29,12 @@ class TaskActivity : AppCompatActivity() {
     private lateinit var pauseButton: Button
     private lateinit var stopButton: Button
 
+    // New UI elements for ready screen
+    private lateinit var readyContainer: LinearLayout
+    private lateinit var readyText: TextView
+    private lateinit var continueButton: Button
+    private lateinit var repeatButton: Button
+
     private val handler = Handler(Looper.getMainLooper())
     private var taskStartTime: Long = 0
     private var imageDisappearTime: Long = 0
@@ -53,11 +59,13 @@ class TaskActivity : AppCompatActivity() {
     private var imageShowTime: Long = 0  // When image was shown
     private var isImageVisible = false   // Track if image should be visible
     private var currentPhase = 0 // Track which phase we're in (0-12)
+    private var isRepeatingPractice = false // Track if we're repeating practice
 
     private var correctPlayer: MediaPlayer? = null
     private var incorrectPlayer: MediaPlayer? = null
 
     private val sessionData = mutableListOf<TaskResult>()
+    private val practiceSessionData = mutableListOf<TaskResult>() // Store practice data separately
 
     // Trial configurations: position and type (unchanged)
     private val trialConfigs = listOf(
@@ -199,11 +207,12 @@ class TaskActivity : AppCompatActivity() {
     private data class PhaseInfo(
         val blockText: String,
         val trialRange: IntRange,
-        val blockName: String
+        val blockName: String,
+        val showReadyScreen: Boolean = false // Add flag for ready screen
     )
 
     private val phases = listOf(
-        PhaseInfo("Bloque de Prueba 1", 1..4, "Bloque de Prueba 1"),
+        PhaseInfo("Bloque de Prueba 1", 1..4, "Bloque de Prueba 1", showReadyScreen = true),
         PhaseInfo("Bloque 1", 13..36, "Bloque 1"),
         PhaseInfo("Bloque de Prueba 2", 5..8, "Bloque de Prueba 2"),
         PhaseInfo("Bloque 2", 37..72, "Bloque 2"),
@@ -244,6 +253,12 @@ class TaskActivity : AppCompatActivity() {
         pauseButton = findViewById(R.id.pauseButton)
         stopButton = findViewById(R.id.stopButton)
 
+        // Initialize ready screen elements
+        readyContainer = findViewById(R.id.readyContainer)
+        readyText = findViewById(R.id.readyText)
+        continueButton = findViewById(R.id.continueButton)
+        repeatButton = findViewById(R.id.repeatButton)
+
         // Force button colors programmatically
         leftButton.backgroundTintList = null
         rightButton.backgroundTintList = null
@@ -252,6 +267,7 @@ class TaskActivity : AppCompatActivity() {
 
         setupButtonListeners()
         setupControlButtons()
+        setupReadyButtons()
         setupAudioPlayers()
     }
 
@@ -295,6 +311,42 @@ class TaskActivity : AppCompatActivity() {
         }
     }
 
+    private fun setupReadyButtons() {
+        continueButton.setOnClickListener {
+            // Hide ready screen
+            readyContainer.visibility = View.GONE
+
+            // Clear practice data if we're continuing (not repeating)
+            if (isRepeatingPractice) {
+                // Add practice data to main session data only when continuing
+                sessionData.addAll(practiceSessionData)
+                practiceSessionData.clear()
+                isRepeatingPractice = false
+            }
+
+            // Move to next phase (Bloque 1)
+            currentPhase++
+            if (currentPhase < phases.size) {
+                showBlockTransition(phases[currentPhase].blockText)
+            }
+        }
+
+        repeatButton.setOnClickListener {
+            // Hide ready screen
+            readyContainer.visibility = View.GONE
+
+            // Clear practice data for new attempt
+            practiceSessionData.clear()
+
+            // Mark that we're repeating practice
+            isRepeatingPractice = true
+
+            // Reset to phase 0 (Bloque de Prueba 1)
+            currentPhase = 0
+            showBlockTransition(phases[currentPhase].blockText)
+        }
+    }
+
     private fun togglePause() {
         if (isPaused) {
             // Resume
@@ -323,7 +375,6 @@ class TaskActivity : AppCompatActivity() {
                     if (!isPaused) showTaskScreen()
                 }, 50)
             }
-
             "task" -> {
                 // Continue task screen - calculate remaining times accounting for pauses
                 val currentTime = System.currentTimeMillis()
@@ -366,7 +417,6 @@ class TaskActivity : AppCompatActivity() {
                     handleTimeout()
                 }
             }
-
             "block_transition" -> {
                 // Continue block transition
                 handler.postDelayed({
@@ -376,7 +426,6 @@ class TaskActivity : AppCompatActivity() {
                     }
                 }, 100)
             }
-
             "blank" -> {
                 // Continue blank screen
                 handler.postDelayed({
@@ -384,6 +433,9 @@ class TaskActivity : AppCompatActivity() {
                         startNextTrial()
                     }
                 }, 100)
+            }
+            "ready" -> {
+                // Ready screen doesn't auto-advance, wait for user input
             }
         }
     }
@@ -396,8 +448,15 @@ class TaskActivity : AppCompatActivity() {
         pauseButton.visibility = View.GONE
         stopButton.visibility = View.GONE
 
+        // Combine all data
+        val allData = mutableListOf<TaskResult>()
+        allData.addAll(sessionData)
+        if (isRepeatingPractice) {
+            allData.addAll(practiceSessionData)
+        }
+
         // Go directly to results with current data
-        TaskDataManager.saveResults(this, sessionData, subjectNumber, testNumber)
+        TaskDataManager.saveResults(this, allData, subjectNumber, testNumber)
         val intent = Intent(this, ResultsActivity::class.java)
         intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
         startActivity(intent)
@@ -413,6 +472,7 @@ class TaskActivity : AppCompatActivity() {
         currentTrial = 0
         actualTrialNumber = 0
         slideNumber = 0
+        isRepeatingPractice = false
 
         // Start with the first block transition
         showBlockTransition(phases[currentPhase].blockText)
@@ -449,16 +509,46 @@ class TaskActivity : AppCompatActivity() {
                 showTaskScreen()
             }, 300)
         } else {
-            // Phase completed, move to next phase
-            currentPhase++
-            if (currentPhase < phases.size) {
-                // Show next block transition
-                showBlockTransition(phases[currentPhase].blockText)
+            // Phase completed, check if we need to show ready screen
+            val currentPhaseInfo = phases[currentPhase]
+            if (currentPhaseInfo.showReadyScreen) {
+                // Show ready screen after Bloque de Prueba 1
+                showReadyScreen()
             } else {
-                // All phases completed
-                showFinalScreen()
+                // Move to next phase
+                currentPhase++
+                if (currentPhase < phases.size) {
+                    // Show next block transition
+                    showBlockTransition(phases[currentPhase].blockText)
+                } else {
+                    // All phases completed
+                    showFinalScreen()
+                }
             }
         }
+    }
+
+    private fun showReadyScreen() {
+        currentScreen = "ready"
+
+        // Hide all other elements
+        fixationCross.visibility = View.GONE
+        leftColumn.visibility = View.GONE
+        rightColumn.visibility = View.GONE
+        buttonContainer.visibility = View.GONE
+        leftHeart.visibility = View.GONE
+        rightHeart.visibility = View.GONE
+        leftFlower.visibility = View.GONE
+        rightFlower.visibility = View.GONE
+        blockText.visibility = View.GONE
+
+        // Show ready screen elements
+        readyContainer.visibility = View.VISIBLE
+        readyText.text = "¿Listo?"
+        continueButton.text = "Continuar"
+        repeatButton.text = "Repetir instrucciones"
+
+        // Ready screen waits for user input, no auto-advance
     }
 
     private fun startNextTrial() {
@@ -488,6 +578,7 @@ class TaskActivity : AppCompatActivity() {
         leftFlower.visibility = View.GONE
         rightFlower.visibility = View.GONE
         blockText.visibility = View.GONE
+        readyContainer.visibility = View.GONE
     }
 
     private fun showTaskScreen() {
@@ -607,7 +698,13 @@ class TaskActivity : AppCompatActivity() {
             result = if (isCorrect) "Correcto" else "Incorrecto",
             responseTime = responseTime
         )
-        sessionData.add(result)
+
+        // Add to appropriate data list
+        if (isRepeatingPractice && currentPhase == 0) {
+            practiceSessionData.add(result)
+        } else {
+            sessionData.add(result)
+        }
 
         // Brief delay to let audio play, then proceed to next trial or end
         handler.postDelayed({
@@ -654,7 +751,13 @@ class TaskActivity : AppCompatActivity() {
             result = "Tiempo agotado",
             responseTime = responseTime
         )
-        sessionData.add(result)
+
+        // Add to appropriate data list
+        if (isRepeatingPractice && currentPhase == 0) {
+            practiceSessionData.add(result)
+        } else {
+            sessionData.add(result)
+        }
 
         showBlankScreen()
     }
@@ -727,6 +830,7 @@ class TaskActivity : AppCompatActivity() {
         rightFlower.visibility = View.GONE
         buttonContainer.visibility = View.GONE
         blockText.visibility = View.GONE
+        readyContainer.visibility = View.GONE
 
         // Show blank screen for 500ms then proceed to next trial
         handler.postDelayed({
@@ -746,6 +850,7 @@ class TaskActivity : AppCompatActivity() {
         leftFlower.visibility = View.GONE
         rightFlower.visibility = View.GONE
         buttonContainer.visibility = View.GONE
+        readyContainer.visibility = View.GONE
 
         // Show block text
         blockText.text = text
@@ -770,6 +875,7 @@ class TaskActivity : AppCompatActivity() {
         leftFlower.visibility = View.GONE
         rightFlower.visibility = View.GONE
         buttonContainer.visibility = View.GONE
+        readyContainer.visibility = View.GONE
 
         // Show final message
         blockText.text = "Gracias por su participación"
@@ -795,6 +901,7 @@ class TaskActivity : AppCompatActivity() {
         rightFlower.visibility = View.GONE
         buttonContainer.visibility = View.GONE
         blockText.visibility = View.GONE
+        readyContainer.visibility = View.GONE
 
         // Show final blank screen for 500ms then return to main menu
         handler.postDelayed({
@@ -803,8 +910,15 @@ class TaskActivity : AppCompatActivity() {
     }
 
     private fun returnToMainMenu() {
+        // Combine all data before saving
+        val allData = mutableListOf<TaskResult>()
+        allData.addAll(sessionData)
+        if (isRepeatingPractice) {
+            allData.addAll(practiceSessionData)
+        }
+
         // Save results to shared preferences
-        TaskDataManager.saveResults(this, sessionData, subjectNumber, testNumber)
+        TaskDataManager.saveResults(this, allData, subjectNumber, testNumber)
 
         // Go directly to results screen instead of main menu
         val intent = Intent(this, ResultsActivity::class.java)
