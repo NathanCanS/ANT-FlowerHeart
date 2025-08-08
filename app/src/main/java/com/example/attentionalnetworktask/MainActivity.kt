@@ -23,6 +23,11 @@ class MainActivity : AppCompatActivity() {
     private lateinit var subjectNumberEditText: EditText
     private lateinit var testNumberEditText: EditText
 
+    // ← AÑADIR: Variables para los nuevos botones
+    private lateinit var block1Button: Button
+    private lateinit var block2Button: Button
+    private lateinit var block3Button: Button
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
@@ -44,6 +49,11 @@ class MainActivity : AppCompatActivity() {
         subjectNumberEditText = findViewById(R.id.subjectNumberEditText)
         testNumberEditText = findViewById(R.id.testNumberEditText)
 
+        // ← AÑADIR: Inicializar los nuevos botones
+        block1Button = findViewById(R.id.block1Button)
+        block2Button = findViewById(R.id.block2Button)
+        block3Button = findViewById(R.id.block3Button)
+
         setupSpinner()
     }
 
@@ -55,66 +65,86 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupClickListeners() {
+        // Botón principal ▶ (flujo completo desde el inicio)
         playButton.setOnClickListener {
-            // Validate all input fields before starting test
-            val aplicador = aplicadorEditText.text.toString().trim()
-            val tablet = tabletEditText.text.toString().trim()
-            val escuela = escuelaEditText.text.toString().trim()
-            val participante = participanteEditText.text.toString().trim()
-            val grado = gradoEditText.text.toString().trim()
-            val grupo = grupoSpinner.selectedItem.toString()
-            val subjectNumber = subjectNumberEditText.text.toString().trim()
-            val testNumber = testNumberEditText.text.toString().trim()
-
-            // Validate required fields
-            if (aplicador.isEmpty()) {
-                Toast.makeText(this, "Por favor ingrese el nombre del aplicador", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            if (tablet.isEmpty()) {
-                Toast.makeText(this, "Por favor ingrese el número de tablet", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            if (escuela.isEmpty()) {
-                Toast.makeText(this, "Por favor ingrese la escuela", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            if (participante.isEmpty()) {
-                Toast.makeText(this, "Por favor ingrese el nombre del participante", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            if (grado.isEmpty()) {
-                Toast.makeText(this, "Por favor ingrese el grado", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            if (subjectNumber.isEmpty()) {
-                Toast.makeText(this, "Por favor ingrese el número de sujeto", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            if (testNumber.isEmpty()) {
-                Toast.makeText(this, "Por favor ingrese el número de prueba", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            // Clear previous results before starting new test
-            TaskDataManager.clearResults(this)
-
-            val intent = Intent(this, TaskActivity::class.java)
-            intent.putExtra("APLICADOR", aplicador)
-            intent.putExtra("TABLET", tablet)
-            intent.putExtra("ESCUELA", escuela)
-            intent.putExtra("PARTICIPANTE", participante)
-            intent.putExtra("GRADO", grado)
-            intent.putExtra("GRUPO", grupo)
-            intent.putExtra("SUBJECT_NUMBER", subjectNumber)
-            intent.putExtra("TEST_NUMBER", testNumber)
-            startActivity(intent)
+            startTaskFlow(0) // Empezar desde la fase 0 (Bloque de Prueba 1)
         }
+
+        // ← AÑADIR: Botones de acceso directo a bloques específicos
+        block1Button.setOnClickListener {
+            startTaskFlow(0) // Fase 0: Bloque de Prueba 1 → Bloque 1
+        }
+
+        block2Button.setOnClickListener {
+            startTaskFlow(2) // Fase 2: Bloque de Prueba 2 → Bloque 2
+        }
+
+        block3Button.setOnClickListener {
+            startTaskFlow(4) // Fase 4: Bloque de Prueba 3 → Bloque 3
+        }
+    }
+
+    // ← AÑADIR: Función común para iniciar el flujo de tareas
+    private fun startTaskFlow(startingPhase: Int) {
+        // Validate all input fields before starting test
+        val aplicador = aplicadorEditText.text.toString().trim()
+        val tablet = tabletEditText.text.toString().trim()
+        val escuela = escuelaEditText.text.toString().trim()
+        val participante = participanteEditText.text.toString().trim()
+        val grado = gradoEditText.text.toString().trim()
+        val grupo = grupoSpinner.selectedItem.toString()
+        val subjectNumber = subjectNumberEditText.text.toString().trim()
+        val testNumber = testNumberEditText.text.toString().trim()
+
+        // Validate required fields
+        if (aplicador.isEmpty()) {
+            Toast.makeText(this, "Por favor ingrese el nombre del aplicador", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        if (tablet.isEmpty()) {
+            Toast.makeText(this, "Por favor ingrese el número de tablet", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        if (escuela.isEmpty()) {
+            Toast.makeText(this, "Por favor ingrese la escuela", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        if (participante.isEmpty()) {
+            Toast.makeText(this, "Por favor ingrese el nombre del participante", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        if (grado.isEmpty()) {
+            Toast.makeText(this, "Por favor ingrese el grado", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        if (subjectNumber.isEmpty()) {
+            Toast.makeText(this, "Por favor ingrese el número de sujeto", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        if (testNumber.isEmpty()) {
+            Toast.makeText(this, "Por favor ingrese el número de prueba", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        // Clear previous results before starting new test
+        TaskDataManager.clearResults(this)
+
+        val intent = Intent(this, TaskActivity::class.java)
+        intent.putExtra("APLICADOR", aplicador)
+        intent.putExtra("TABLET", tablet)
+        intent.putExtra("ESCUELA", escuela)
+        intent.putExtra("PARTICIPANTE", participante)
+        intent.putExtra("GRADO", grado)
+        intent.putExtra("GRUPO", grupo)
+        intent.putExtra("SUBJECT_NUMBER", subjectNumber)
+        intent.putExtra("TEST_NUMBER", testNumber)
+        intent.putExtra("STARTING_PHASE", startingPhase) // ← AÑADIR: Pasar la fase inicial
+        startActivity(intent)
     }
 }

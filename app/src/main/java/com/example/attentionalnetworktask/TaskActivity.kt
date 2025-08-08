@@ -238,8 +238,11 @@ class TaskActivity : AppCompatActivity() {
         subjectNumber = intent.getStringExtra("SUBJECT_NUMBER") ?: "000"
         testNumber = intent.getStringExtra("TEST_NUMBER") ?: "0"
 
+        // ← AÑADIR: Obtener la fase inicial
+        val startingPhase = intent.getIntExtra("STARTING_PHASE", 0)
+
         initViews()
-        startTestSequence()
+        startTestSequence(startingPhase) // ← MODIFICAR: Pasar la fase inicial
     }
 
     private fun initViews() {
@@ -560,18 +563,18 @@ class TaskActivity : AppCompatActivity() {
         finish()
     }
 
-    private fun startTestSequence() {
+    private fun startTestSequence(startingPhase: Int = 0) {
         // Clear any existing handlers
         handler.removeCallbacksAndMessages(null)
 
         // Initialize counters
-        currentPhase = 0
+        currentPhase = startingPhase // ← MODIFICAR: Usar la fase inicial pasada
         currentTrial = 0
         actualTrialNumber = 0
         slideNumber = 0
         isRepeatingPractice = false
 
-        // Start with the first block transition
+        // Start with the specified phase
         showBlockTransition(phases[currentPhase].blockText)
     }
 
