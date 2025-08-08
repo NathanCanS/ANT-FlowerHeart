@@ -245,13 +245,19 @@
 
     </ScrollView>
 
-    <!-- ← AÑADIR: Botones de acceso directo a bloques -->
+    <!-- ← MODIFICAR: Botones de acceso directo con ancho reducido 1.5x más -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center"
         android:layout_marginTop="16dp">
+
+        <!-- Espacio flexible a la izquierda (mayor) -->
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1.5" />
 
         <Button
             android:id="@+id/block1Button"
@@ -289,6 +295,12 @@
             android:backgroundTint="#9C27B0"
             android:textColor="#FFFFFF"
             android:layout_marginStart="8dp" />
+
+        <!-- Espacio flexible a la derecha (mayor) -->
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1.5" />
 
     </LinearLayout>
 
