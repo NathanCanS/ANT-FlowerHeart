@@ -74,6 +74,10 @@ class TaskActivity : AppCompatActivity() {
     private val sessionData = mutableListOf<TaskResult>()
     private val practiceSessionData = mutableListOf<TaskResult>() // Store practice data separately
 
+    private var buttonsEnabled = false
+    private var buttonResponseTime: Long = 0
+    private var firstButtonPress = true
+
     // Trial configurations: position and type (unchanged)
     private val trialConfigs = listOf(
         Pair("right", "heart"),  // Trial 1
@@ -504,27 +508,37 @@ class TaskActivity : AppCompatActivity() {
                 val elapsedSinceTaskStart = currentTime - taskStartTime - totalPausedTime
                 val elapsedSinceImageShow = currentTime - imageShowTime - totalPausedTime
 
-                // Handle image visibility
+                // Handle image visibility and button state
                 val remainingImageTime = 1200 - elapsedSinceImageShow
                 if (remainingImageTime > 0 && isImageVisible && imageDisappearTime == 0L) {
-                    // Image should still be visible - make sure it's shown
+                    // Image should still be visible - make sure it's shown and buttons disabled
                     showImage()
+                    disableButtons() // ← AÑADIR: Ensure buttons are disabled while image is visible
 
-                    // Schedule image disappearance
+                    // Schedule image disappearance and button enabling
                     handler.postDelayed({
                         if (currentScreen == "task" && !isPaused) {
                             imageDisappearTime = System.currentTimeMillis()
                             isImageVisible = false
                             hideImage()
+
+                            // ← AÑADIR: Enable buttons when image disappears
+                            enableButtons()
+                            buttonResponseTime = System.currentTimeMillis()
                         }
                     }, remainingImageTime)
                 } else if (remainingImageTime <= 0 && isImageVisible) {
-                    // Image time has passed - hide it immediately
+                    // Image time has passed - hide it immediately and enable buttons
                     if (imageDisappearTime == 0L) {
                         imageDisappearTime = System.currentTimeMillis()
+                        buttonResponseTime = System.currentTimeMillis() // ← AÑADIR
                     }
                     isImageVisible = false
                     hideImage()
+                    enableButtons() // ← AÑADIR: Enable buttons when image is hidden
+                } else if (!isImageVisible && buttonsEnabled) {
+                    // Image already hidden, ensure buttons are enabled
+                    enableButtons()
                 }
 
                 // Handle total trial timeout
@@ -569,7 +583,7 @@ class TaskActivity : AppCompatActivity() {
                 // Ready screen doesn't auto-advance, wait for user input
             }
             "continue" -> {
-                // ← AÑADIR: Continue screen doesn't auto-advance, wait for user input
+                // Continue screen doesn't auto-advance, wait for user input
             }
         }
     }
@@ -765,6 +779,11 @@ class TaskActivity : AppCompatActivity() {
         imageDisappearTime = 0 // Reset for new trial
         isImageVisible = true
 
+        // ← AÑADIR: Reset button state for new trial
+        buttonsEnabled = false
+        firstButtonPress = true
+        buttonResponseTime = 0
+
         // Keep fixation cross visible during task
         fixationCross.visibility = View.VISIBLE
 
@@ -773,27 +792,52 @@ class TaskActivity : AppCompatActivity() {
         rightColumn.visibility = View.VISIBLE
         buttonContainer.visibility = View.VISIBLE
 
-        // Reset buttons
+        // Reset buttons and disable them initially
         resetButtons()
+        disableButtons() // ← AÑADIR: Deshabilitar botones al inicio
 
         // Show the appropriate image (heart or flower)
         showImage()
 
-        // Hide image after 1200ms and record the time
+        // Hide image after 1200ms, enable buttons, and start response timer
         handler.postDelayed({
             if (currentScreen == "task" && !isPaused) {
                 imageDisappearTime = System.currentTimeMillis()
                 isImageVisible = false
                 hideImage()
+
+                // ← AÑADIR: Enable buttons and start response timer when image disappears
+                enableButtons()
+                buttonResponseTime = System.currentTimeMillis()
             }
         }, 1200)
 
-        // Auto-advance after 4000ms
+        // Auto-advance after 4000ms (total trial time)
         handler.postDelayed({
             if (currentScreen == "task" && !isPaused) {
                 handleTimeout()
             }
         }, 4000)
+    }
+
+    private fun enableButtons() {
+        buttonsEnabled = true
+        leftButton.isEnabled = true
+        rightButton.isEnabled = true
+
+        // Optional: Change button appearance when enabled
+        leftButton.alpha = 1.0f
+        rightButton.alpha = 1.0f
+    }
+
+    private fun disableButtons() {
+        buttonsEnabled = false
+        leftButton.isEnabled = false
+        rightButton.isEnabled = false
+
+        // Optional: Change button appearance when disabled
+        leftButton.alpha = 0.6f
+        rightButton.alpha = 0.6f
     }
 
     private fun showImage() {
@@ -826,15 +870,25 @@ class TaskActivity : AppCompatActivity() {
     private fun handleButtonPress(buttonSide: String) {
         if (currentScreen != "task" || isPaused) return
 
+        // ← AÑADIR: Check if buttons are enabled and if this is the first press
+        if (!buttonsEnabled || !firstButtonPress) return
+
+        // Mark that first button press has occurred
+        firstButtonPress = false
+
         // Clear all pending handlers to prevent conflicts
         handler.removeCallbacksAndMessages(null)
 
-        // Calculate response time from image disappearance, accounting for pauses
-        val responseTime = if (imageDisappearTime > 0) {
-            System.currentTimeMillis() - imageDisappearTime - totalPausedTime
+        // ← MODIFICAR: Calculate response time from when buttons were enabled
+        val responseTime = if (buttonResponseTime > 0) {
+            System.currentTimeMillis() - buttonResponseTime - totalPausedTime
         } else {
-            // If button pressed before image disappeared, calculate from task start
-            System.currentTimeMillis() - taskStartTime - totalPausedTime
+            // Fallback: calculate from image disappearance if buttonResponseTime not set
+            if (imageDisappearTime > 0) {
+                System.currentTimeMillis() - imageDisappearTime - totalPausedTime
+            } else {
+                System.currentTimeMillis() - taskStartTime - totalPausedTime
+            }
         }
 
         // Determine condition and correct response in Spanish
@@ -857,6 +911,9 @@ class TaskActivity : AppCompatActivity() {
         // Update button appearance
         updateButtonAppearance(buttonSide, isCorrect)
 
+        // ← AÑADIR: Disable buttons after first press
+        disableButtons()
+
         // Save result
         val result = TaskResult(
             aplicador = aplicador,
@@ -877,7 +934,7 @@ class TaskActivity : AppCompatActivity() {
         )
 
         // Add to appropriate data list
-        if (isRepeatingPractice && (currentPhase == 0 || currentPhase == 2 || currentPhase == 4)) {
+        if (isRepeatingPractice && (currentPhase == 0 || currentPhase == 3 || currentPhase == 6)) {
             // Solo agregar a practice data si estamos repitiendo cualquier Bloque de Prueba (1, 2, o 3)
             practiceSessionData.add(result)
         } else {
@@ -893,11 +950,17 @@ class TaskActivity : AppCompatActivity() {
     private fun handleTimeout() {
         if (currentScreen != "task") return
 
-        // Calculate response time from image disappearance for timeout
-        val responseTime = if (imageDisappearTime > 0) {
-            4000 - (imageDisappearTime - taskStartTime)
+        // ← MODIFICAR: Calculate response time from button enable time for timeout
+        val responseTime = if (buttonResponseTime > 0) {
+            // Time from when buttons were enabled to timeout
+            4000 - (buttonResponseTime - taskStartTime)
         } else {
-            4000
+            // Fallback calculation
+            if (imageDisappearTime > 0) {
+                4000 - (imageDisappearTime - taskStartTime)
+            } else {
+                4000
+            }
         }
 
         // Determine condition and correct response in Spanish
@@ -931,7 +994,7 @@ class TaskActivity : AppCompatActivity() {
         )
 
         // Add to appropriate data list
-        if (isRepeatingPractice && (currentPhase == 0 || currentPhase == 2 || currentPhase == 4)) {
+        if (isRepeatingPractice && (currentPhase == 0 || currentPhase == 3 || currentPhase == 6)) {
             // Solo agregar a practice data si estamos repitiendo cualquier Bloque de Prueba (1, 2, o 3)
             practiceSessionData.add(result)
         } else {
@@ -994,6 +1057,10 @@ class TaskActivity : AppCompatActivity() {
         rightButton.backgroundTintList = null
         leftButton.setBackgroundResource(R.drawable.gray_button)
         rightButton.setBackgroundResource(R.drawable.gray_button)
+
+        // ← AÑADIR: Reset alpha to normal
+        leftButton.alpha = 1.0f
+        rightButton.alpha = 1.0f
     }
 
     private fun showBlankScreen() {
