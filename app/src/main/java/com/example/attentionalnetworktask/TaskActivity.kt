@@ -29,7 +29,10 @@ class TaskActivity : AppCompatActivity() {
     private lateinit var pauseButton: Button
     private lateinit var stopButton: Button
 
-    // New UI elements for ready screen
+    private lateinit var continueContainer: LinearLayout
+    private lateinit var continueText: TextView
+    private lateinit var continueConfirmButton: Button
+    private lateinit var stopTestButton: Button
     private lateinit var readyContainer: LinearLayout
     private lateinit var readyText: TextView
     private lateinit var continueButton: Button
@@ -212,16 +215,19 @@ class TaskActivity : AppCompatActivity() {
         val blockText: String,
         val trialRange: IntRange,
         val blockName: String,
-        val showReadyScreen: Boolean = false // Add flag for ready screen
+        val showReadyScreen: Boolean = false,
+        val showContinueScreen: Boolean = false
     )
 
     private val phases = listOf(
         PhaseInfo("Bloque de Prueba 1", 1..4, "Bloque de Prueba 1", showReadyScreen = true),
         PhaseInfo("Bloque 1", 13..36, "Bloque 1"),
+        PhaseInfo("Continuar", 0..0, "Continuar", showContinueScreen = true), // ← Fase de continuar
         PhaseInfo("Bloque de Prueba 2", 5..8, "Bloque de Prueba 2", showReadyScreen = true),
-        PhaseInfo("Bloque 2", 37..72, "Bloque 2"),
-        PhaseInfo("Bloque de Prueba 3", 9..12, "Bloque de Prueba 3", showReadyScreen = true), // ← AÑADIR showReadyScreen = true
-        PhaseInfo("Bloque 3", 73..132, "Bloque 3")
+        PhaseInfo("Bloque 2", 37..72, "Bloque 2"),                        // Fase 4
+        PhaseInfo("Continuar 2", 0..0, "Continuar 2", showContinueScreen = true), // ← Fase 5 NUEVA
+        PhaseInfo("Bloque de Prueba 3", 9..12, "Bloque de Prueba 3", showReadyScreen = true), // Fase 6
+        PhaseInfo("Bloque 3", 73..132, "Bloque 3")                        // Fase 7
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -266,6 +272,12 @@ class TaskActivity : AppCompatActivity() {
         continueButton = findViewById(R.id.continueButton)
         repeatButton = findViewById(R.id.repeatButton)
 
+        // ← AÑADIR: Initialize continue screen elements
+        continueContainer = findViewById(R.id.continueContainer)
+        continueText = findViewById(R.id.continueText)
+        continueConfirmButton = findViewById(R.id.continueConfirmButton)
+        stopTestButton = findViewById(R.id.stopTestButton)
+
         // Force button colors programmatically
         leftButton.backgroundTintList = null
         rightButton.backgroundTintList = null
@@ -275,6 +287,7 @@ class TaskActivity : AppCompatActivity() {
         setupButtonListeners()
         setupControlButtons()
         setupReadyButtons()
+        setupContinueButtons()
         setupAudioPlayers()
     }
 
@@ -378,6 +391,24 @@ class TaskActivity : AppCompatActivity() {
                     showBlockTransition(phases[currentPhase].blockText)
                 }
             }
+        }
+    }
+
+    private fun setupContinueButtons() {
+        continueConfirmButton.setOnClickListener {
+            // Hide continue screen
+            continueContainer.visibility = View.GONE
+
+            // Move to next phase (Bloque de Prueba 2)
+            currentPhase++
+            if (currentPhase < phases.size) {
+                showBlockTransition(phases[currentPhase].blockText)
+            }
+        }
+
+        stopTestButton.setOnClickListener {
+            // Stop test and go to results
+            stopTest()
         }
     }
 
@@ -510,7 +541,7 @@ class TaskActivity : AppCompatActivity() {
                 }
             }
             "block_transition" -> {
-                // ← MODIFICAR: Reanudar audio para cualquier bloque con audio
+                // Reanudar audio para cualquier bloque con audio
                 when (blockText.text.toString()) {
                     "Bloque de Prueba 1", "Bloque de Prueba 2", "Bloque de Prueba 3", "Bloque 3" -> {
                         resumeInstructionsAudio()
@@ -537,8 +568,12 @@ class TaskActivity : AppCompatActivity() {
             "ready" -> {
                 // Ready screen doesn't auto-advance, wait for user input
             }
+            "continue" -> {
+                // ← AÑADIR: Continue screen doesn't auto-advance, wait for user input
+            }
         }
     }
+
 
     private fun stopTest() {
         // Stop all handlers
@@ -593,7 +628,15 @@ class TaskActivity : AppCompatActivity() {
     }
 
     private fun startTrialsForPhase(trialList: List<Int>) {
-        if (currentTrial < trialList.size) {
+        // ← AÑADIR: Verificar si es la fase de "¿Continuar?" que no tiene ensayos
+        val currentPhaseInfo = phases[currentPhase]
+        if (currentPhaseInfo.showContinueScreen) {
+            // Para la pantalla de continuar, mostrarla directamente sin procesar ensayos
+            showContinueScreen()
+            return
+        }
+
+        if (currentTrial < trialList.size && trialList.isNotEmpty()) {
             actualTrialNumber = trialList[currentTrial]
             slideNumber = actualTrialNumber
 
@@ -609,24 +652,31 @@ class TaskActivity : AppCompatActivity() {
                 showTaskScreen()
             }, 300)
         } else {
-            // Phase completed, check if we need to show ready screen
-            val currentPhaseInfo = phases[currentPhase]
-            if (currentPhaseInfo.showReadyScreen) {
-                // Show ready screen after practice blocks
-                showReadyScreen()
-            } else {
-                // Move to next phase
-                currentPhase++
-                if (currentPhase < phases.size) {
-                    // Show next block transition
-                    showBlockTransition(phases[currentPhase].blockText)
-                } else {
-                    // All phases completed
-                    showFinalScreen()
+            // Phase completed, check what type of screen to show next
+            when {
+                currentPhaseInfo.showReadyScreen -> {
+                    // Show ready screen after practice blocks
+                    showReadyScreen()
+                }
+                currentPhaseInfo.showContinueScreen -> {
+                    // Show continue screen
+                    showContinueScreen()
+                }
+                else -> {
+                    // Move to next phase
+                    currentPhase++
+                    if (currentPhase < phases.size) {
+                        // Show next block transition
+                        showBlockTransition(phases[currentPhase].blockText)
+                    } else {
+                        // All phases completed
+                        showFinalScreen()
+                    }
                 }
             }
         }
     }
+
 
 
     private fun showReadyScreen() {
@@ -650,6 +700,32 @@ class TaskActivity : AppCompatActivity() {
         repeatButton.text = "Repetir instrucciones"
 
         // Ready screen waits for user input, no auto-advance
+    }
+
+    private fun showContinueScreen() {
+        currentScreen = "continue"
+
+        // ← IMPORTANTE: Limpiar todos los handlers pendientes para evitar auto-avance
+        handler.removeCallbacksAndMessages(null)
+
+        // Hide all other elements
+        fixationCross.visibility = View.GONE
+        leftColumn.visibility = View.GONE
+        rightColumn.visibility = View.GONE
+        buttonContainer.visibility = View.GONE
+        leftHeart.visibility = View.GONE
+        rightHeart.visibility = View.GONE
+        leftFlower.visibility = View.GONE
+        rightFlower.visibility = View.GONE
+        blockText.visibility = View.GONE
+        readyContainer.visibility = View.GONE
+
+        // Show continue screen elements
+        continueContainer.visibility = View.VISIBLE
+        continueText.text = "¿Continuar?"
+        continueConfirmButton.text = "Continuar"
+        stopTestButton.text = "Parar"
+
     }
 
     private fun startNextTrial() {
@@ -944,6 +1020,13 @@ class TaskActivity : AppCompatActivity() {
     private fun showBlockTransition(text: String) {
         currentScreen = "block_transition"
 
+        // ← MODIFICAR: Si es cualquiera de las pantallas de continuar, ir directo sin mostrar texto
+        if (text == "Continuar" || text == "Continuar 2") {
+            // Para las pantallas de continuar, ir directo a showContinueScreen sin mostrar texto
+            showContinueScreen()
+            return
+        }
+
         // Hide all elements except block text
         fixationCross.visibility = View.GONE
         leftColumn.visibility = View.GONE
@@ -954,12 +1037,13 @@ class TaskActivity : AppCompatActivity() {
         rightFlower.visibility = View.GONE
         buttonContainer.visibility = View.GONE
         readyContainer.visibility = View.GONE
+        continueContainer.visibility = View.GONE
 
         // Show block text
         blockText.text = text
         blockText.visibility = View.VISIBLE
 
-        // ← MODIFICAR: Manejo específico para bloques con audio
+        // Manejo específico para bloques con audio
         when (text) {
             "Bloque de Prueba 1" -> {
                 playInstructionsAudioWithCallback(instructionsPlayer)
@@ -971,7 +1055,7 @@ class TaskActivity : AppCompatActivity() {
                 playInstructionsAudioWithCallback(instructions3Player)
             }
             "Bloque 3" -> {
-                playInstructionsAudioWithCallback(ready3Player) // ← AÑADIR
+                playInstructionsAudioWithCallback(ready3Player)
             }
             else -> {
                 // Para otros bloques, usar el timing normal de 2000ms

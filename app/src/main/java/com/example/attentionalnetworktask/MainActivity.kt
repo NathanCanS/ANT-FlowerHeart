@@ -70,21 +70,20 @@ class MainActivity : AppCompatActivity() {
             startTaskFlow(0) // Empezar desde la fase 0 (Bloque de Prueba 1)
         }
 
-        // ← AÑADIR: Botones de acceso directo a bloques específicos
+        // MODIFICAR: Botones de acceso directo con nuevos índices de fase
         block1Button.setOnClickListener {
             startTaskFlow(0) // Fase 0: Bloque de Prueba 1 → Bloque 1
         }
 
         block2Button.setOnClickListener {
-            startTaskFlow(2) // Fase 2: Bloque de Prueba 2 → Bloque 2
+            startTaskFlow(3) // ← CAMBIAR: Fase 3: Bloque de Prueba 2 → Bloque 2 (antes era 2)
         }
 
         block3Button.setOnClickListener {
-            startTaskFlow(4) // Fase 4: Bloque de Prueba 3 → Bloque 3
+            startTaskFlow(5) // ← CAMBIAR: Fase 5: Bloque de Prueba 3 → Bloque 3 (antes era 4)
         }
     }
 
-    // ← AÑADIR: Función común para iniciar el flujo de tareas
     private fun startTaskFlow(startingPhase: Int) {
         // Validate all input fields before starting test
         val aplicador = aplicadorEditText.text.toString().trim()
