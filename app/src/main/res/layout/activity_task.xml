@@ -99,15 +99,14 @@
 
     </LinearLayout>
 
-    <!-- Fixation Cross -->
+    <!-- Fixation Cross - MODIFICAR para alinearse exactamente con las imágenes de corazón/flor -->
     <ImageView
         android:id="@+id/fixationCross"
         android:layout_width="30dp"
         android:layout_height="30dp"
         android:layout_centerHorizontal="true"
-        android:layout_alignTop="@+id/mainContent"
-        android:layout_alignBottom="@+id/mainContent"
-        android:layout_gravity="center"
+        android:layout_alignParentTop="true"
+        android:layout_marginTop="290dp"
         android:src="@drawable/ic_cross"
         android:visibility="gone" />
 
