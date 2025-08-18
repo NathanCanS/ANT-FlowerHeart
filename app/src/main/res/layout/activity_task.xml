@@ -35,14 +35,23 @@
         android:visibility="gone"
         style="@style/Widget.AppCompat.Button.Borderless" />
 
-    <!-- Main content area with two columns - MODIFICAR para centrar mejor -->
+    <!-- Área de referencia invisible para centrado de estímulos únicamente -->
+    <View
+        android:id="@+id/centerReference"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_above="@+id/buttonContainer"
+        android:layout_marginTop="170dp"
+        android:layout_marginBottom="40dp"
+        android:visibility="invisible" />
+
+    <!-- Main content area with two columns - ALINEAR con área de referencia -->
     <LinearLayout
         android:id="@+id/mainContent"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_above="@+id/buttonContainer"
-        android:layout_marginTop="60dp"
-        android:layout_marginBottom="60dp"
+        android:layout_alignTop="@+id/centerReference"
+        android:layout_alignBottom="@+id/centerReference"
         android:orientation="horizontal">
 
         <!-- Left Column -->
@@ -57,15 +66,15 @@
 
             <ImageView
                 android:id="@+id/leftHeart"
-                android:layout_width="188dp"
-                android:layout_height="188dp"
+                android:layout_width="170dp"
+                android:layout_height="170dp"
                 android:src="@drawable/ic_heart"
                 android:visibility="gone" />
 
             <ImageView
                 android:id="@+id/leftFlower"
-                android:layout_width="188dp"
-                android:layout_height="188dp"
+                android:layout_width="170dp"
+                android:layout_height="170dp"
                 android:src="@drawable/ic_flower"
                 android:visibility="gone" />
 
@@ -83,15 +92,15 @@
 
             <ImageView
                 android:id="@+id/rightHeart"
-                android:layout_width="188dp"
-                android:layout_height="188dp"
+                android:layout_width="170dp"
+                android:layout_height="170dp"
                 android:src="@drawable/ic_heart"
                 android:visibility="gone" />
 
             <ImageView
                 android:id="@+id/rightFlower"
-                android:layout_width="188dp"
-                android:layout_height="188dp"
+                android:layout_width="170dp"
+                android:layout_height="170dp"
                 android:src="@drawable/ic_flower"
                 android:visibility="gone" />
 
@@ -99,15 +108,12 @@
 
     </LinearLayout>
 
-    <!-- Fixation Cross - CORREGIR alineación relativa con mainContent -->
+    <!-- Fixation Cross - SEPARAR del área de referencia, usar centro absoluto -->
     <ImageView
         android:id="@+id/fixationCross"
-        android:layout_width="65dp"
-        android:layout_height="65dp"
-        android:layout_centerHorizontal="true"
-        android:layout_alignTop="@+id/mainContent"
-        android:layout_alignBottom="@+id/mainContent"
-        android:layout_marginTop="-40dp"
+        android:layout_width="50dp"
+        android:layout_height="50dp"
+        android:layout_centerInParent="true"
         android:src="@drawable/ic_cross"
         android:visibility="gone" />
 
@@ -173,6 +179,7 @@
         </LinearLayout>
 
     </LinearLayout>
+
 
     <!-- Continue Screen Container -->
     <LinearLayout
