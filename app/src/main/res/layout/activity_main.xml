@@ -11,7 +11,7 @@
         android:id="@+id/titleText"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Tarea de Red Atencional"
+        android:text="Flores y Corazones"
         android:textSize="28sp"
         android:textStyle="bold"
         android:textColor="#333333"
@@ -97,26 +97,6 @@
                     android:background="@android:drawable/edit_text"
                     android:layout_marginBottom="12dp" />
 
-                <!-- # de Sujeto -->
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="# de Sujeto:"
-                    android:textSize="12sp"
-                    android:textColor="#333333"
-                    android:layout_marginBottom="4dp" />
-
-                <EditText
-                    android:id="@+id/subjectNumberEditText"
-                    android:layout_width="match_parent"
-                    android:layout_height="40dp"
-                    android:inputType="text"
-                    android:hint=""
-                    android:textSize="12sp"
-                    android:gravity="center"
-                    android:background="@android:drawable/edit_text"
-                    android:maxLength="3"
-                    android:layout_marginBottom="12dp" />
 
             </LinearLayout>
 
@@ -166,27 +146,6 @@
                     android:textSize="12sp"
                     android:gravity="center"
                     android:background="@android:drawable/edit_text"
-                    android:layout_marginBottom="12dp" />
-
-                <!-- # de Prueba -->
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="# de Prueba:"
-                    android:textSize="12sp"
-                    android:textColor="#333333"
-                    android:layout_marginBottom="4dp" />
-
-                <EditText
-                    android:id="@+id/testNumberEditText"
-                    android:layout_width="match_parent"
-                    android:layout_height="40dp"
-                    android:inputType="text"
-                    android:hint=""
-                    android:textSize="12sp"
-                    android:gravity="center"
-                    android:background="@android:drawable/edit_text"
-                    android:maxLength="3"
                     android:layout_marginBottom="12dp" />
 
             </LinearLayout>

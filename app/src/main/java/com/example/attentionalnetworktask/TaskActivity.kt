@@ -54,8 +54,6 @@ class TaskActivity : AppCompatActivity() {
     private var participante = ""
     private var grado = ""
     private var grupo = ""
-    private var subjectNumber = ""
-    private var testNumber = ""
     private var isPaused = false
     private var pauseStartTime: Long = 0
     private var totalPausedTime: Long = 0
@@ -243,8 +241,6 @@ class TaskActivity : AppCompatActivity() {
         participante = intent.getStringExtra("PARTICIPANTE") ?: ""
         grado = intent.getStringExtra("GRADO") ?: ""
         grupo = intent.getStringExtra("GRUPO") ?: "GC"
-        subjectNumber = intent.getStringExtra("SUBJECT_NUMBER") ?: "000"
-        testNumber = intent.getStringExtra("TEST_NUMBER") ?: "0"
 
         // ← AÑADIR: Obtener la fase inicial
         val startingPhase = intent.getIntExtra("STARTING_PHASE", 0)
@@ -593,7 +589,7 @@ class TaskActivity : AppCompatActivity() {
         }
 
         // Go directly to results with current data
-        TaskDataManager.saveResults(this, allData, subjectNumber, testNumber)
+        TaskDataManager.saveResults(this, allData)
         val intent = Intent(this, ResultsActivity::class.java)
         intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
         startActivity(intent)
@@ -1193,7 +1189,7 @@ class TaskActivity : AppCompatActivity() {
         }
 
         // Save results to shared preferences
-        TaskDataManager.saveResults(this, allData, subjectNumber, testNumber)
+        TaskDataManager.saveResults(this, allData)
 
         // Go directly to results screen instead of main menu
         val intent = Intent(this, ResultsActivity::class.java)
